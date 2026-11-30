@@ -16,13 +16,13 @@ const I18N = {
     navHome: "Dashboard", navCollection: "Milk Entry", navFarmers: "Farmers",
     navAdvances: "Feed / Advance", navDispatch: "Can Dispatch", navBilling: "10-Day Billing",
     navSettings: "Rates & Settings", kpiMilk: "Today's Milk (Liters)",
-    kpiPayout: "Today's Payout (₹)", kpiFarmers: "Total Farmers", kpiDue: "Pending Feed/Adv (₹)"
+    kpiPayout: "Today's Payout (â‚¹)", kpiFarmers: "Total Farmers", kpiDue: "Pending Feed/Adv (â‚¹)"
   },
   te: {
-    navHome: "డ్యాష్‌బోర్డ్", navCollection: "పాల ఎంట్రీ", navFarmers: "రైతులు",
-    navAdvances: "దాణా / అడ్వాన్స్", navDispatch: "క్యాన్ డిస్పాచ్", navBilling: "10 రోజుల బిల్లు",
-    navSettings: "రేట్లు & సెట్టింగ్స్", kpiMilk: "నేటి పాలు (లీటర్లు)",
-    kpiPayout: "నేటి చెల్లింపు (₹)", kpiFarmers: "మొత్తం రైతులు", kpiDue: "బాకీ అడ్వాన్స్ (₹)"
+    navHome: "à°¡à±à°¯à°¾à°·à±â€Œà°¬à±‹à°°à±à°¡à±", navCollection: "à°ªà°¾à°² à°Žà°‚à°Ÿà±à°°à±€", navFarmers: "à°°à±ˆà°¤à±à°²à±",
+    navAdvances: "à°¦à°¾à°£à°¾ / à°…à°¡à±à°µà°¾à°¨à±à°¸à±", navDispatch: "à°•à±à°¯à°¾à°¨à± à°¡à°¿à°¸à±à°ªà°¾à°šà±", navBilling: "10 à°°à±‹à°œà±à°² à°¬à°¿à°²à±à°²à±",
+    navSettings: "à°°à±‡à°Ÿà±à°²à± & à°¸à±†à°Ÿà±à°Ÿà°¿à°‚à°—à±à°¸à±", kpiMilk: "à°¨à±‡à°Ÿà°¿ à°ªà°¾à°²à± (à°²à±€à°Ÿà°°à±à°²à±)",
+    kpiPayout: "à°¨à±‡à°Ÿà°¿ à°šà±†à°²à±à°²à°¿à°‚à°ªà± (â‚¹)", kpiFarmers: "à°®à±Šà°¤à±à°¤à°‚ à°°à±ˆà°¤à±à°²à±", kpiDue: "à°¬à°¾à°•à±€ à°…à°¡à±à°µà°¾à°¨à±à°¸à± (â‚¹)"
   }
 };
 
@@ -44,7 +44,7 @@ window.addEventListener("DOMContentLoaded", () => {
 function updateOnlineStatus() {
   const badge = document.getElementById("netBadge");
   if (!badge) return;
-  badge.textContent = navigator.onLine ? "● Online" : "● Offline Mode";
+  badge.textContent = navigator.onLine ? "â— Online" : "â— Offline Mode";
   badge.className = navigator.onLine
     ? "text-xs bg-emerald-600 px-2.5 py-1 rounded-full font-semibold"
     : "text-xs bg-amber-600 px-2.5 py-1 rounded-full font-semibold";
@@ -139,7 +139,7 @@ async function loadAdminCenters() {
     const list = await api("/api/admin/centers", { headers: { "X-Admin-Key": key } });
     document.getElementById("adminCentersList").innerHTML = list.map(c => `
       <div class="py-2.5 flex items-center justify-between">
-        <div><div class="font-bold text-slate-800">${c.centerName} (${c.village})</div><div class="text-xs text-slate-500">${c.email} • Ph: ${c.centerPhone}</div></div>
+        <div><div class="font-bold text-slate-800">${c.centerName} (${c.village})</div><div class="text-xs text-slate-500">${c.email} â€¢ Ph: ${c.centerPhone}</div></div>
         <button onclick="toggleCenterAccess(${c.id})" class="px-3 py-1 rounded-full text-xs font-bold ${c.active ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">
           ${c.active ? 'ACTIVE (Click to Block)' : 'BLOCKED (Click to Open)'}
         </button>
@@ -164,10 +164,10 @@ async function enterApp() {
 function updateBrandingUI() {
   if (!center) return;
   document.getElementById("hdrCenterName").textContent = center.centerName;
-  document.getElementById("hdrSub").textContent = `${center.village} • Ph: ${center.centerPhone}`;
+  document.getElementById("hdrSub").textContent = `${center.village} â€¢ Ph: ${center.centerPhone}`;
   document.getElementById("activeRateBanner").textContent = center.rateMode === "FAT"
-    ? `Mode: FAT × ₹${center.fatMultiplier}/%`
-    : `Rates: Buffalo ₹${center.buffaloRate}/L | Cow ₹${center.cowRate}/L`;
+    ? `Mode: FAT Ã— â‚¹${center.fatMultiplier}/%`
+    : `Rates: Buffalo â‚¹${center.buffaloRate}/L | Cow â‚¹${center.cowRate}/L`;
   document.getElementById("setCenterName").value = center.centerName;
   document.getElementById("setVillage").value = center.village;
   document.getElementById("setPhone").value = center.centerPhone;
@@ -208,9 +208,9 @@ function updateDashboardKPIs() {
   const totalAmount = todayCollections.reduce((s, c) => s + c.amount, 0);
   const totalDue = farmers.reduce((s, f) => s + (f.advanceDue || 0), 0);
   document.getElementById("kpiLiters").textContent = `${totalLiters.toFixed(1)} L`;
-  document.getElementById("kpiAmount").textContent = `₹ ${totalAmount.toFixed(0)}`;
+  document.getElementById("kpiAmount").textContent = `â‚¹ ${totalAmount.toFixed(0)}`;
   document.getElementById("kpiFarmers").textContent = farmers.length;
-  document.getElementById("kpiDue").textContent = `₹ ${totalDue.toFixed(0)}`;
+  document.getElementById("kpiDue").textContent = `â‚¹ ${totalDue.toFixed(0)}`;
 }
 
 async function saveFarmer(e) {
@@ -236,8 +236,8 @@ function renderFarmers() {
       <td class="p-2 font-semibold">${f.name}</td>
       <td class="p-2">${f.phone}</td>
       <td class="p-2"><span class="text-xs px-2 py-0.5 rounded ${f.phoneType === 'WHATSAPP' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-700'}">${f.phoneType}</span></td>
-      <td class="p-2">${f.milkType === 'BUFFALO' ? 'Buffalo / గేదె' : 'Cow / ఆవు'}</td>
-      <td class="p-2 font-bold text-rose-600">₹${(f.advanceDue || 0).toFixed(0)}</td>
+      <td class="p-2">${f.milkType === 'BUFFALO' ? 'Buffalo / à°—à±‡à°¦à±†' : 'Cow / à°†à°µà±'}</td>
+      <td class="p-2 font-bold text-rose-600">â‚¹${(f.advanceDue || 0).toFixed(0)}</td>
       <td class="p-2"><button onclick="deleteFarmer(${f.id})" class="text-red-500 text-xs font-bold">Delete</button></td>
     </tr>
   `).join("");
@@ -253,7 +253,7 @@ function onFarmerCodeInput() {
   const f = farmers.find(x => x.farmerCode === code);
   const prev = document.getElementById("colFarmerPreview");
   if (!f) { prev.classList.add("hidden"); return; }
-  prev.textContent = `✓ ${f.name} | ${f.milkType} | ${f.phoneType} | Due: ₹${f.advanceDue || 0}`;
+  prev.textContent = `âœ“ ${f.name} | ${f.milkType} | ${f.phoneType} | Due: â‚¹${f.advanceDue || 0}`;
   prev.classList.remove("hidden");
   if (center.rateMode === "DIRECT") {
     document.getElementById("colRate").value = f.customRate || (f.milkType === "COW" ? center.cowRate : center.buffaloRate);
@@ -272,7 +272,7 @@ function onFatChange() {
 function calcColAmount() {
   const liters = parseFloat(document.getElementById("colLiters").value) || 0;
   const rate = parseFloat(document.getElementById("colRate").value) || 0;
-  document.getElementById("colTotalDisplay").textContent = `₹ ${(liters * rate).toFixed(2)}`;
+  document.getElementById("colTotalDisplay").textContent = `â‚¹ ${(liters * rate).toFixed(2)}`;
 }
 
 async function saveCollection(e) {
@@ -295,7 +295,7 @@ async function saveCollection(e) {
   document.getElementById("colCode").value = ""; document.getElementById("colLiters").value = "";
   document.getElementById("colFat").value = ""; document.getElementById("colSnf").value = "";
   document.getElementById("colFarmerPreview").classList.add("hidden");
-  document.getElementById("colTotalDisplay").textContent = "₹ 0.00";
+  document.getElementById("colTotalDisplay").textContent = "â‚¹ 0.00";
   await loadCollections(); updateDashboardKPIs(); sendReceipt(saved);
 }
 
@@ -306,8 +306,8 @@ async function loadCollections() {
     <tr>
       <td class="p-2 font-bold">${c.farmerCode}</td><td class="p-2">${c.farmerName}</td>
       <td class="p-2">${c.shift === 'MORNING' ? 'M' : 'E'}</td><td class="p-2 font-bold">${c.liters} L</td>
-      <td class="p-2">${c.fat}</td><td class="p-2">₹${c.rate}</td><td class="p-2 font-bold text-emerald-700">₹${c.amount}</td>
-      <td class="p-2"><button onclick='sendReceipt(${JSON.stringify(c)})' class="bg-emerald-600 text-white px-2.5 py-1 rounded text-xs font-bold">${c.phoneType === 'SMS' ? '📩 SMS' : '💬 WhatsApp'}</button></td>
+      <td class="p-2">${c.fat}</td><td class="p-2">â‚¹${c.rate}</td><td class="p-2 font-bold text-emerald-700">â‚¹${c.amount}</td>
+      <td class="p-2"><button onclick='sendReceipt(${JSON.stringify(c)})' class="bg-emerald-600 text-white px-2.5 py-1 rounded text-xs font-bold">${c.phoneType === 'SMS' ? 'ðŸ“© SMS' : 'ðŸ’¬ WhatsApp'}</button></td>
     </tr>
   `).join("");
 }
@@ -320,8 +320,8 @@ function sendReceipt(c) {
     window.open(`sms:+91${c.farmerPhone}?body=${encodeURIComponent(smsText)}`, "_blank");
   } else {
     const waText = lang === "te"
-      ? `*${center.centerName} (DailyDairy)*\nతేదీ: ${c.date} (${c.shift === 'MORNING' ? 'ఉదయం' : 'సాయంత్రం'})\nకోడ్: *${c.farmerCode}* - ${c.farmerName}\nపాలు: *${c.liters} L* | FAT: *${c.fat}%*\nరేటు: ₹${c.rate}/L\nమొత్తం: *₹${c.amount}*`
-      : `*${center.centerName} (DailyDairy)*\nDate: ${c.date} (${c.shift})\nCode: *${c.farmerCode}* - ${c.farmerName}\nMilk: *${c.liters} L* | FAT: *${c.fat}%*\nRate: ₹${c.rate}/L\nAmount: *₹${c.amount}*`;
+      ? `*${center.centerName} (DailyDairy)*\nà°¤à±‡à°¦à±€: ${c.date} (${c.shift === 'MORNING' ? 'à°‰à°¦à°¯à°‚' : 'à°¸à°¾à°¯à°‚à°¤à±à°°à°‚'})\nà°•à±‹à°¡à±: *${c.farmerCode}* - ${c.farmerName}\nà°ªà°¾à°²à±: *${c.liters} L* | FAT: *${c.fat}%*\nà°°à±‡à°Ÿà±: â‚¹${c.rate}/L\nà°®à±Šà°¤à±à°¤à°‚: *â‚¹${c.amount}*`
+      : `*${center.centerName} (DailyDairy)*\nDate: ${c.date} (${c.shift})\nCode: *${c.farmerCode}* - ${c.farmerName}\nMilk: *${c.liters} L* | FAT: *${c.fat}%*\nRate: â‚¹${c.rate}/L\nAmount: *â‚¹${c.amount}*`;
     window.open(`https://wa.me{c.farmerPhone}?text=${encodeURIComponent(waText)}`, "_blank");
   }
 }
@@ -357,7 +357,7 @@ async function saveAdvance(e) {
 
 function renderAdvances() {
   document.getElementById("advTableBody").innerHTML = advances.map(a => `
-    <tr><td class="p-2">${a.date}</td><td class="p-2 font-bold">${a.farmerCode}</td><td class="p-2">${a.farmerName}</td><td class="p-2">${a.type}</td><td class="p-2">${a.note || '-'}</td><td class="p-2 font-bold text-rose-600">₹${a.amount}</td></tr>
+    <tr><td class="p-2">${a.date}</td><td class="p-2 font-bold">${a.farmerCode}</td><td class="p-2">${a.farmerName}</td><td class="p-2">${a.type}</td><td class="p-2">${a.note || '-'}</td><td class="p-2 font-bold text-rose-600">â‚¹${a.amount}</td></tr>
   `).join("");
 }
 
@@ -402,11 +402,11 @@ async function generateBillPreview() {
   currentBillData = { farmer, startDate, endDate, items, gross, due, deducted, net };
   document.getElementById("billFarmerTitle").textContent = `Code #${farmer.farmerCode} - ${farmer.name}`;
   document.getElementById("billRangeText").textContent = `Period: ${startDate} to ${endDate} | Total Liters: ${items.reduce((s, i) => s + i.liters, 0).toFixed(2)} L`;
-  document.getElementById("billGross").textContent = `₹${gross.toFixed(2)}`;
-  document.getElementById("billDue").textContent = `₹${due.toFixed(2)}`;
-  document.getElementById("billNet").textContent = `₹${net.toFixed(2)}`;
+  document.getElementById("billGross").textContent = `â‚¹${gross.toFixed(2)}`;
+  document.getElementById("billDue").textContent = `â‚¹${due.toFixed(2)}`;
+  document.getElementById("billNet").textContent = `â‚¹${net.toFixed(2)}`;
   document.getElementById("billItemsBody").innerHTML = items.map(i => `
-    <tr><td class="p-2">${i.date}</td><td class="p-2">${i.shift}</td><td class="p-2">${i.liters} L</td><td class="p-2">${i.fat}</td><td class="p-2">₹${i.rate}</td><td class="p-2 font-bold">₹${i.amount}</td></tr>
+    <tr><td class="p-2">${i.date}</td><td class="p-2">${i.shift}</td><td class="p-2">${i.liters} L</td><td class="p-2">${i.fat}</td><td class="p-2">â‚¹${i.rate}</td><td class="p-2 font-bold">â‚¹${i.amount}</td></tr>
   `).join("");
   document.getElementById("billSummaryCard").classList.remove("hidden");
 }
@@ -428,7 +428,7 @@ function downloadBillPdf() {
 
 async function settleFarmerDue() {
   if (!currentBillData) return;
-  if (!confirm(`Deduct ₹${currentBillData.deducted.toFixed(2)} from advance due and mark settled?`)) return;
+  if (!confirm(`Deduct â‚¹${currentBillData.deducted.toFixed(2)} from advance due and mark settled?`)) return;
   await api("/api/dairy/billing/settle", { method: "POST", body: JSON.stringify({ farmerCode: currentBillData.farmer.farmerCode, deductedAmount: currentBillData.deducted }) });
   alert("Bill settled & due updated!"); await refreshAllData(); generateBillPreview();
 }
