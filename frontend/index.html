@@ -1,0 +1,248 @@
+﻿<!DOCTYPE html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DailyDairy — Sangam Society Milk Collection System</title>
+  <link rel="manifest" href="manifest.json" />
+  <script src="https://tailwindcss.com"></script>
+  <script src="https://cloudflare.com"></script>
+  <script src="https://cloudflare.com"></script>
+  <script src="https://cloudflare.com"></script>
+  <style>
+    .hidden { display: none !important; }
+    body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  </style>
+</head>
+<body class="bg-[#f1f5f9] text-slate-800 antialiased">
+
+  <div id="lockScreen" class="hidden fixed inset-0 z-50 bg-slate-900/95 text-white flex items-center justify-center p-6 text-center">
+    <div class="bg-slate-800 border border-red-500/40 p-8 rounded-2xl max-w-md shadow-2xl">
+      <div class="w-14 h-14 bg-red-500/20 text-red-400 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">🔒</div>
+      <h1 class="text-xl font-bold text-white mb-2">Service Temporarily Paused</h1>
+      <p class="text-sm text-slate-300 mb-6">మీ పాల కేంద్రం సేవలు తాత్కాలికంగా నిలిపివేయబడ్డాయి. దయచేసి అడ్మిన్‌ను సంప్రదించండి.</p>
+      <button onclick="logout()" class="bg-white text-slate-900 px-6 py-2.5 rounded-lg text-sm font-bold">Back to Login</button>
+    </div>
+  </div>
+
+  <div id="authScreen" class="min-h-screen flex items-center justify-center p-4 bg-[#0f4c81]">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="bg-[#0a365c] text-white p-6 text-center">
+        <div class="inline-flex items-center gap-2 bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 px-3 py-1 rounded-full text-xs font-bold mb-2">
+          <span>🥛</span> SANGAM SOCIETY PORTAL
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight">DailyDairy</h1>
+        <p class="text-xs text-blue-200 mt-1">Milk Collection & 10-Day Billing Software</p>
+      </div>
+      <div class="p-6">
+        <div class="flex bg-slate-100 p-1 rounded-lg mb-5 text-xs font-bold">
+          <button id="tabLoginBtn" onclick="switchAuthTab('login')" class="flex-1 py-2 rounded-md bg-white text-[#0f4c81] shadow-sm">Center Login</button>
+          <button id="tabRegBtn" onclick="switchAuthTab('register')" class="flex-1 py-2 rounded-md text-slate-500">New Registration</button>
+          <button id="tabAdminBtn" onclick="switchAuthTab('admin')" class="flex-1 py-2 rounded-md text-slate-500">Super Admin</button>
+        </div>
+        <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-3.5">
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">Center Email</label><input id="loginEmail" type="email" required placeholder="center@dailydairy.in" class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm" /></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">Password</label><input id="loginPass" type="password" required placeholder="••••••••" class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm" /></div>
+          <button type="submit" class="w-full bg-[#0f4c81] hover:bg-[#0a365c] text-white font-bold py-3 rounded-lg text-sm">Sign In to Center</button>
+        </form>
+        <form id="regForm" onsubmit="handleRegister(event)" class="hidden space-y-3">
+          <input id="regCenter" type="text" required placeholder="Society / Center Name" class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm" />
+          <input id="regVillage" type="text" required placeholder="Village / Town" class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm" />
+          <input id="regPhone" type="tel" required placeholder="Center Phone Number" class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm" />
+          <input id="regEmail" type="email" required placeholder="Email ID" class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm" />
+          <input id="regPass" type="password" required placeholder="Password" class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm" />
+          <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-lg text-sm">Register Center</button>
+        </form>
+        <div id="adminPanel" class="hidden space-y-3">
+          <div class="flex gap-2">
+            <input id="adminKeyInput" type="password" placeholder="Enter Master Key" class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            <button onclick="loadAdminCenters()" class="bg-slate-800 text-white px-4 rounded-lg text-xs font-bold">Load Centers</button>
+          </div>
+          <div id="adminCentersList" class="max-h-56 overflow-y-auto divide-y text-xs"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="appShell" class="hidden min-h-screen flex flex-col">
+    <header class="bg-[#0f4c81] text-white shadow sticky top-0 z-30">
+      <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-emerald-500 flex items-center justify-center font-extrabold text-white text-lg">D</div>
+          <div>
+            <h1 id="hdrCenterName" class="font-bold text-base sm:text-lg leading-tight">Milk Collection Center</h1>
+            <p id="hdrSub" class="text-[11px] text-blue-200">Village • Ph: 0000000000</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="netBadge" class="text-[11px] bg-emerald-600 px-2.5 py-1 rounded-full font-semibold">● Online</span>
+          <button onclick="toggleLang()" class="bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded text-xs font-bold">తెలుగు / EN</button>
+          <button onclick="logout()" class="bg-rose-600 hover:bg-rose-700 px-2.5 py-1 rounded text-xs font-bold">Logout</button>
+        </div>
+      </div>
+      <nav class="bg-[#0a365c] border-t border-white/10 overflow-x-auto">
+        <div class="max-w-6xl mx-auto px-2 flex text-xs font-semibold whitespace-nowrap">
+          <button onclick="showTab('home')" id="nav-home" class="tab-btn px-4 py-3 border-b-2 border-emerald-400 text-white">🏠 <span data-i18n="navHome">Dashboard</span></button>
+          <button onclick="showTab('collection')" id="nav-collection" class="tab-btn px-4 py-3 text-blue-200">🥛 <span data-i18n="navCollection">Milk Entry</span></button>
+          <button onclick="showTab('farmers')" id="nav-farmers" class="tab-btn px-4 py-3 text-blue-200">👨‍🌾 <span data-i18n="navFarmers">Farmers</span></button>
+          <button onclick="showTab('billing')" id="nav-billing" class="tab-btn px-4 py-3 text-blue-200">🧾 <span data-i18n="navBilling">10-Day Bills</span></button>
+          <button onclick="showTab('advances')" id="nav-advances" class="tab-btn px-4 py-3 text-blue-200">🌾 <span data-i18n="navAdvances">Feed & Advances</span></button>
+          <button onclick="showTab('dispatch')" id="nav-dispatch" class="tab-btn px-4 py-3 text-blue-200">🚛 <span data-i18n="navDispatch">Can Dispatch</span></button>
+          <button onclick="showTab('settings')" id="nav-settings" class="tab-btn px-4 py-3 text-blue-200">⚙️ <span data-i18n="navSettings">Milk Rates & Center</span></button>
+        </div>
+      </nav>
+    </header>
+
+    <main class="max-w-6xl w-full mx-auto p-4 flex-1">
+      <section id="tab-home" class="space-y-5">
+        <div class="bg-white border border-slate-200 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+          <span class="text-xs font-bold text-slate-500 uppercase">Today's Active Society Rates</span>
+          <span id="activeRateBanner" class="text-xs bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-full font-bold">Buffalo ₹86/L | Cow ₹42/L</span>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200"><p class="text-xs font-semibold text-slate-500" data-i18n="kpiMilk">Today's Milk</p><h2 id="kpiLiters" class="text-2xl font-extrabold text-[#0f4c81] mt-1">0.0 L</h2></div>
+          <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200"><p class="text-xs font-semibold text-slate-500" data-i18n="kpiPayout">Today's Payout</p><h2 id="kpiAmount" class="text-2xl font-extrabold text-emerald-700 mt-1">₹ 0</h2></div>
+          <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200"><p class="text-xs font-semibold text-slate-500" data-i18n="kpiFarmers">Total Farmers</p><h2 id="kpiFarmers" class="text-2xl font-extrabold text-slate-800 mt-1">0</h2></div>
+          <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200"><p class="text-xs font-semibold text-slate-500" data-i18n="kpiDue">Pending Feed/Adv</p><h2 id="kpiDue" class="text-2xl font-extrabold text-rose-600 mt-1">₹ 0</h2></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <button onclick="showTab('collection')" class="bg-white hover:border-[#0f4c81] border border-slate-200 p-5 rounded-xl text-left shadow-sm transition"><div class="text-2xl mb-2">🥛</div><div class="font-bold text-[#0f4c81]">Daily Milk Entry</div><div class="text-xs text-slate-500 mt-0.5">Enter Morning/Evening milk & send WhatsApp/SMS</div></button>
+          <button onclick="showTab('billing')" class="bg-white hover:border-emerald-600 border border-slate-200 p-5 rounded-xl text-left shadow-sm transition"><div class="text-2xl mb-2">🧾</div><div class="font-bold text-emerald-700">10-Day Society Billing</div><div class="text-xs text-slate-500 mt-0.5">Generate 3x monthly bills & A4 PDF receipts</div></button>
+          <button onclick="showTab('settings')" class="bg-white hover:border-amber-500 border border-slate-200 p-5 rounded-xl text-left shadow-sm transition"><div class="text-2xl mb-2">📈</div><div class="font-bold text-amber-700">Update Milk Rate</div><div class="text-xs text-slate-500 mt-0.5">Change ₹86 / ₹90 or FAT rate anytime</div></button>
+        </div>
+      </section>
+
+      <section id="tab-collection" class="hidden space-y-5">
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h2 class="font-bold text-base text-[#0f4c81]" data-i18n="navCollection">Daily Milk Entry</h2>
+            <button onclick="exportBulkSmsExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-lg">📥 Export Bulk SMS Excel</button>
+          </div>
+          <form onsubmit="saveCollection(event)" class="grid grid-cols-2 sm:grid-cols-6 gap-3">
+            <input id="colDate" type="date" onchange="loadCollections()" class="border border-slate-300 rounded-lg p-2.5 text-sm col-span-1 sm:col-span-2" required />
+            <select id="colShift" class="border border-slate-300 rounded-lg p-2.5 text-sm col-span-1 sm:col-span-2"><option value="MORNING">Morning / ఉదయం</option><option value="EVENING">Evening / సాయంత్రం</option></select>
+            <input id="colCode" type="number" oninput="onFarmerCodeInput()" placeholder="Farmer Code (101)" class="border-2 border-[#0f4c81] rounded-lg p-2.5 text-sm font-bold col-span-2" required />
+            <div id="colFarmerPreview" class="hidden col-span-2 sm:col-span-6 text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-2 rounded-lg border border-emerald-200"></div>
+            <input id="colLiters" type="number" step="0.01" oninput="calcColAmount()" placeholder="Liters (లీటర్లు)" class="border border-slate-300 rounded-lg p-2.5 text-sm" required />
+            <input id="colFat" type="number" step="0.1" oninput="onFatChange()" placeholder="FAT %" class="border border-slate-300 rounded-lg p-2.5 text-sm" required />
+            <input id="colSnf" type="number" step="0.1" placeholder="SNF % (Opt)" class="border border-slate-300 rounded-lg p-2.5 text-sm" />
+            <input id="colRate" type="number" step="0.01" oninput="calcColAmount()" placeholder="Rate ₹/L" class="border border-slate-300 rounded-lg p-2.5 text-sm font-bold bg-amber-50" required />
+            <div class="bg-slate-100 rounded-lg px-3 py-2 flex items-center justify-between col-span-2"><span class="text-xs font-semibold text-slate-500">Total:</span><span id="colTotalDisplay" class="font-extrabold text-base text-[#0f4c81]">₹ 0.00</span></div>
+            <button type="submit" class="col-span-2 sm:col-span-6 bg-[#0f4c81] hover:bg-[#0a365c] text-white font-bold py-3 rounded-lg text-sm">Save Milk Entry & Send Receipt</button>
+          </form>
+        </div>
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead class="bg-slate-50 border-b text-slate-600"><tr><th class="p-3">Code</th><th class="p-3">Farmer</th><th class="p-3">Shift</th><th class="p-3">Liters</th><th class="p-3">FAT</th><th class="p-3">Rate</th><th class="p-3">Amount</th><th class="p-3">Receipt</th></tr></thead>
+            <tbody id="colTableBody" class="divide-y"></tbody>
+          </table>
+        </div>
+      </section>
+      <section id="tab-farmers" class="hidden space-y-5">
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+          <h2 class="font-bold text-base text-[#0f4c81] mb-3">Add / Update Farmer</h2>
+          <form onsubmit="saveFarmer(event)" class="grid grid-cols-2 sm:grid-cols-6 gap-3">
+            <input id="fCode" type="number" placeholder="Code (101)" class="border border-slate-300 rounded-lg p-2.5 text-sm" required />
+            <input id="fName" type="text" placeholder="Farmer Name" class="border border-slate-300 rounded-lg p-2.5 text-sm col-span-2" required />
+            <input id="fPhone" type="tel" placeholder="10-Digit Phone" class="border border-slate-300 rounded-lg p-2.5 text-sm" required />
+            <select id="fPhoneType" class="border border-slate-300 rounded-lg p-2.5 text-sm"><option value="WHATSAPP">Smartphone (WhatsApp)</option><option value="SMS">Keypad Phone (SMS)</option></select>
+            <select id="fMilkType" class="border border-slate-300 rounded-lg p-2.5 text-sm"><option value="BUFFALO">Buffalo / గేదె</option><option value="COW">Cow / ఆవు</option></select>
+            <button type="submit" class="col-span-2 sm:col-span-6 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-lg text-sm">Save Farmer</button>
+          </form>
+        </div>
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead class="bg-slate-50 border-b text-slate-600"><tr><th class="p-3">Code</th><th class="p-3">Name</th><th class="p-3">Phone</th><th class="p-3">Msg</th><th class="p-3">Milk</th><th class="p-3">Advance Due</th><th class="p-3">Action</th></tr></thead>
+            <tbody id="farmersTableBody" class="divide-y"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="tab-billing" class="hidden space-y-5">
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+          <h2 class="font-bold text-base text-[#0f4c81] mb-3">10-Day Society Billing (నెలకు 3 బిల్లులు)</h2>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            <input id="billMonth" type="month" onchange="applyBillingCycle()" class="border border-slate-300 rounded-lg p-2.5 text-sm" />
+            <select id="billCycle" onchange="applyBillingCycle()" class="border border-slate-300 rounded-lg p-2.5 text-sm font-bold text-[#0f4c81]">
+              <option value="1">Cycle 1 (1 – 10 తేదీ)</option><option value="2">Cycle 2 (11 – 20 తేదీ)</option><option value="3">Cycle 3 (21 – 31 తేదీ)</option>
+            </select>
+            <input id="billStart" type="date" class="border border-slate-300 rounded-lg p-2.5 text-sm" />
+            <input id="billEnd" type="date" class="border border-slate-300 rounded-lg p-2.5 text-sm" />
+            <input id="billCode" type="number" placeholder="Farmer Code (101)" class="border-2 border-emerald-600 rounded-lg p-2.5 text-sm font-bold" />
+            <button onclick="generateBillPreview()" class="col-span-2 sm:col-span-5 bg-[#0f4c81] hover:bg-[#0a365c] text-white font-bold py-2.5 rounded-lg text-sm">Calculate 10-Day Bill</button>
+          </div>
+        </div>
+        <div id="billSummaryCard" class="hidden bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
+          <div class="flex flex-wrap justify-between items-center border-b pb-3">
+            <div><h3 id="billFarmerTitle" class="font-bold text-lg text-[#0f4c81]">Farmer Bill</h3><p id="billRangeText" class="text-xs text-slate-500"></p></div>
+            <div class="flex gap-2">
+              <button onclick="downloadBillPdf()" class="bg-rose-600 text-white text-xs font-bold px-4 py-2 rounded-lg">📄 Download A4 PDF</button>
+              <button onclick="settleFarmerDue()" class="bg-emerald-600 text-white text-xs font-bold px-4 py-2 rounded-lg">✅ Settle & Clear Due</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-3 text-center">
+            <div class="bg-blue-50 p-3 rounded-lg"><div class="text-xs text-slate-500">Gross Milk ₹</div><div id="billGross" class="font-extrabold text-lg text-[#0f4c81]">₹0</div></div>
+            <div class="bg-rose-50 p-3 rounded-lg"><div class="text-xs text-slate-500">Advance Due ₹</div><div id="billDue" class="font-extrabold text-lg text-rose-600">₹0</div></div>
+            <div class="bg-emerald-50 p-3 rounded-lg"><div class="text-xs text-slate-500">Net Payable ₹</div><div id="billNet" class="font-extrabold text-lg text-emerald-700">₹0</div></div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs"><thead class="bg-slate-50 border-b"><tr><th class="p-2">Date</th><th class="p-2">Shift</th><th class="p-2">Liters</th><th class="p-2">FAT</th><th class="p-2">Rate</th><th class="p-2">Amount</th></tr></thead><tbody id="billItemsBody" class="divide-y"></tbody></table>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-advances" class="hidden space-y-5">
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+          <h2 class="font-bold text-base text-[#0f4c81] mb-3">Cattle Feed (దాణా) / Cash Advance</h2>
+          <form onsubmit="saveAdvance(event)" class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            <input id="advCode" type="number" placeholder="Farmer Code" class="border border-slate-300 rounded-lg p-2.5 text-sm" required />
+            <select id="advType" class="border border-slate-300 rounded-lg p-2.5 text-sm"><option value="FEED">Cattle Feed / పశువుల దాణా</option><option value="CASH">Cash Advance / నగదు</option></select>
+            <input id="advAmount" type="number" step="1" placeholder="Amount ₹" class="border border-slate-300 rounded-lg p-2.5 text-sm" required />
+            <input id="advNote" type="text" placeholder="Note (e.g. 2 Bags)" class="border border-slate-300 rounded-lg p-2.5 text-sm" />
+            <button type="submit" class="bg-[#0f4c81] text-white font-bold rounded-lg p-2.5 text-sm">Add Advance</button>
+          </form>
+        </div>
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm"><thead class="bg-slate-50 border-b text-slate-600"><tr><th class="p-3">Date</th><th class="p-3">Code</th><th class="p-3">Farmer</th><th class="p-3">Type</th><th class="p-3">Note</th><th class="p-3">Amount</th></tr></thead><tbody id="advTableBody" class="divide-y"></tbody></table>
+        </div>
+      </section>
+
+      <section id="tab-dispatch" class="hidden space-y-5">
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+          <h2 class="font-bold text-base text-[#0f4c81] mb-3">Driver Milk Can Dispatch to Main Dairy</h2>
+          <form onsubmit="saveDispatch(event)" class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            <input id="dispDate" type="date" class="border border-slate-300 rounded-lg p-2.5 text-sm" required />
+            <select id="dispShift" class="border border-slate-300 rounded-lg p-2.5 text-sm"><option value="MORNING">Morning</option><option value="EVENING">Evening</option></select>
+            <input id="dispDriver" type="text" placeholder="Driver Name" class="border border-slate-300 rounded-lg p-2.5 text-sm" required />
+            <input id="dispCans" type="number" placeholder="Total Cans" class="border border-slate-300 rounded-lg p-2.5 text-sm" required />
+            <input id="dispLiters" type="number" step="0.1" placeholder="Total Liters" class="border border-slate-300 rounded-lg p-2.5 text-sm" required />
+            <button type="submit" class="col-span-2 sm:col-span-5 bg-emerald-600 text-white font-bold py-2.5 rounded-lg text-sm">Log Vehicle Dispatch</button>
+          </form>
+        </div>
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm"><thead class="bg-slate-50 border-b text-slate-600"><tr><th class="p-3">Date</th><th class="p-3">Shift</th><th class="p-3">Driver</th><th class="p-3">Cans</th><th class="p-3">Liters</th></tr></thead><tbody id="dispTableBody" class="divide-y"></tbody></table>
+        </div>
+      </section>
+
+      <section id="tab-settings" class="hidden space-y-5">
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 max-w-2xl">
+          <h2 class="font-bold text-base text-[#0f4c81] mb-4">Milk Rates & Center Branding Settings</h2>
+          <form onsubmit="saveSettings(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="text-xs font-bold text-slate-500">Dairy / Society Name</label><input id="setCenterName" type="text" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm" required /></div>
+              <div><label class="text-xs font-bold text-slate-500">Village / Town</label><input id="setVillage" type="text" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm" required /></div>
+              <div><label class="text-xs font-bold text-slate-500">Center Phone</label><input id="setPhone" type="tel" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm" required /></div>
+              <div><label class="text-xs font-bold text-slate-500">Rate Calculation Mode</label><select id="setRateMode" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm font-bold text-[#0f4c81]"><option value="DIRECT">Direct Liter Rate (ఉదా: ₹86, ₹90)</option><option value="FAT">FAT % × Multiplier (Sangam FAT Chart)</option></select></div>
+
+              <div><label class="text-xs font-bold text-slate-500">Buffalo Milk Rate (₹/Liter)</label><input id="setBufRate" type="number" step="0.1" class="w-full border-2 border-emerald-500 rounded-lg p-2.5 text-sm font-bold" required /></div>
+              <div><label class="text-xs font-bold text-slate-500">Cow Milk Rate (₹/Liter)</label><input id="setCowRate" type="number" step="0.1" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm font-bold" required /></div>
+              <div class="sm:col-span-2"><label class="text-xs font-bold text-slate-500">FAT Rate Multiplier (1.0% FAT Value in ₹ — e.g. 14.5)</label><input id="setFatMult" type="number" step="0.01" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm" required /></div>
+            </div>
+            <button type="submit" class="w-full bg-[#0f4c81] hover:bg-[#0a365c] text-white font-bold py-3 rounded-lg text-sm">Save Rates & Center Settings</button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

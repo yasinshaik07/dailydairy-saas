@@ -1,0 +1,4 @@
+﻿backend/target/
+backend/apache-maven-3.9.9/
+backend/mvn.zip
+backend/*.db
