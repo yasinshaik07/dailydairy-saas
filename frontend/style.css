@@ -1,0 +1,24 @@
+﻿* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, system-ui, sans-serif; }
+body { background: #eef3f8; color: #1e293b; min-height: 100vh; }
+.hidden { display: none !important; }
+.auth-bg { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; background: linear-gradient(135deg, #092c4c 0%, #0f4c81 55%, #0d7a5f 100%); }
+.auth-card { background: #ffffff; width: 100%; max-width: 430px; border-radius: 20px; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.45); }
+.auth-header { background: linear-gradient(135deg, #07223b, #0f4c81); color: #fff; padding: 28px 24px; text-align: center; border-bottom: 4px solid #10b981; }
+.badge-pill { display: inline-flex; align-items: center; gap: 6px; background: rgba(16,185,129,0.2); border: 1px solid rgba(52,211,153,0.5); color: #6ee7b7; padding: 5px 14px; border-radius: 99px; font-size: 11px; font-weight: 800; letter-spacing: 0.8px; margin-bottom: 10px; }
+.auth-header h1 { font-size: 28px; font-weight: 900; }
+.auth-header p { font-size: 12px; color: #bae6fd; margin-top: 4px; }
+.auth-body { padding: 24px; }
+.tab-switch { display: flex; background: #f1f5f9; padding: 4px; border-radius: 12px; margin-bottom: 20px; gap: 4px; }
+.tab-switch button { flex: 1; padding: 10px 6px; border: none; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer; background: transparent; color: #64748b; }
+.tab-switch button.active, .bg-white.shadow-sm { background: #0f4c81 !important; color: #ffffff !important; }
+input, select { width: 100%; padding: 11px 14px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 14px; margin-bottom: 10px; background: #fff; color: #0f172a; }
+input:focus, select:focus { outline: none; border-color: #0f4c81; box-shadow: 0 0 0 3px rgba(15,76,129,0.15); }
+button[type="submit"], .btn-main { width: 100%; padding: 13px; border: none; border-radius: 11px; font-size: 14px; font-weight: 800; cursor: pointer; background: linear-gradient(135deg, #059669, #10b981); color: #fff; box-shadow: 0 4px 12px rgba(16,185,129,0.3); }
+header { background: linear-gradient(90deg, #082f54, #0f4c81); color: #fff; padding: 12px 16px; }
+nav { background: #06233f; display: flex; overflow-x: auto; padding: 0 8px; }
+.tab-btn { background: transparent; border: none; border-bottom: 3px solid transparent; color: #93c5fd; padding: 12px 14px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+section > div, .card { background: #fff; border-radius: 16px; padding: 18px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); margin-bottom: 16px; border: 1px solid #e2e8f0; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { background: #f8fafc; color: #475569; font-weight: 800; text-align: left; padding: 10px; border-bottom: 2px solid #e2e8f0; }
+td { padding: 10px; border-bottom: 1px solid #f1f5f9; }

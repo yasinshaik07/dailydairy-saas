@@ -1,11 +1,11 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="te">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DailyDairy — Sangam Society Milk Collection System</title>
   <link rel="manifest" href="manifest.json" />
-  <script src="https://tailwindcss.com"></script>
+  <link rel="stylesheet" href="style.css" />
   <script src="https://cloudflare.com"></script>
   <script src="https://cloudflare.com"></script>
   <script src="https://cloudflare.com"></script>
@@ -25,17 +25,17 @@
     </div>
   </div>
 
-  <div id="authScreen" class="min-h-screen flex items-center justify-center p-4 bg-[#0f4c81]">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
-      <div class="bg-[#0a365c] text-white p-6 text-center">
-        <div class="inline-flex items-center gap-2 bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 px-3 py-1 rounded-full text-xs font-bold mb-2">
+  <div id="authScreen" class="auth-bg">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="badge-pill">
           <span>🥛</span> SANGAM SOCIETY PORTAL
         </div>
         <h1 class="text-2xl font-extrabold tracking-tight">DailyDairy</h1>
         <p class="text-xs text-blue-200 mt-1">Milk Collection & 10-Day Billing Software</p>
       </div>
-      <div class="p-6">
-        <div class="flex bg-slate-100 p-1 rounded-lg mb-5 text-xs font-bold">
+      <div class="auth-body">
+        <div class="tab-switch">
           <button id="tabLoginBtn" onclick="switchAuthTab('login')" class="flex-1 py-2 rounded-md bg-white text-[#0f4c81] shadow-sm">Center Login</button>
           <button id="tabRegBtn" onclick="switchAuthTab('register')" class="flex-1 py-2 rounded-md text-slate-500">New Registration</button>
           <button id="tabAdminBtn" onclick="switchAuthTab('admin')" class="flex-1 py-2 rounded-md text-slate-500">Super Admin</button>
