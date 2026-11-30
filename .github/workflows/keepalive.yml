@@ -7,4 +7,4 @@ jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - run: curl -s https://onrender.com
+      - run: curl -s https://dailydairy-saas.onrender.com/api/health
