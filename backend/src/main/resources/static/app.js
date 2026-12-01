@@ -3,6 +3,7 @@ let token = localStorage.getItem('dd_token') || '';
 let centerProfile = JSON.parse(localStorage.getItem('dd_center') || '{}');
 let farmersList = [];
 let todayCollections = [];
+let periodBills = [];
 let confirmedBills = JSON.parse(localStorage.getItem('dd_confirmed') || '{}');
 
 function showAuthTab(tab) {
@@ -162,7 +163,7 @@ async function saveFarmer(e) {
     e.target.reset();
     closeFarmerModal();
     await refreshAllData();
-    alert('New Farmer Added!');
+    alert('New Farmer Saved!');
   } catch (err) { alert(err.message); }
 }
 
@@ -227,89 +228,89 @@ async function loadCollections() {
   document.getElementById('liveAvgFat').innerText = avgFat.toFixed(1) + ' %';
   document.getElementById('liveTotMoney').innerText = 'Rs. ' + totA.toFixed(0);
 
-  document.getElementById('colTableBody').innerHTML = todayCollections.map(c =>
+  document.getElementById('colTableBody').innerHTML = todayCollections.map((c, idx) =>
     '<tr><td><b>' + c.farmerCode + '</b></td><td>' + c.farmerName + '</td><td>' + c.liters + 'L</td><td>' + c.fat +
-    '%</td><td><b>Rs.' + c.amount.toFixed(0) + '</b></td><td><button onclick=\'sendInstantReceipt(' + JSON.stringify(c) +
-    ')\' style="background:#16a34a;color:#fff;border:none;padding:4px 8px;border-radius:6px;font-size:11px;">Send</button></td></tr>'
+    '%</td><td><b>Rs.' + c.amount.toFixed(0) + '</b></td><td><button onclick="resendIdx(' + idx + ')" style="background:#16a34a;color:#fff;border:none;padding:4px 8px;border-radius:6px;font-size:11px;cursor:pointer;">Send</button></td></tr>'
   ).join('');
 }
 
+function resendIdx(idx) {
+  if (todayCollections[idx]) sendInstantReceipt(todayCollections[idx]);
+}
+
 function sendInstantReceipt(c) {
-  const msg = centerProfile.centerName + ' (' + (centerProfile.village || '') + ')\nDate: ' + c.date + ' (' + c.shift +
-    ')\nRoute No: ' + c.farmerCode + ' - ' + c.farmerName + '\nMilk: ' + c.liters + ' L | FAT: ' + c.fat +
-    '%\nRate: Rs.' + c.rate + '/L\nMoney: Rs.' + c.amount.toFixed(2);
-  const phone = (c.farmerPhone || '').replace(/\D/g, '');
-  if (c.phoneType === 'SMS') {
-    window.location.href = 'sms:+91' + phone + '?body=' + encodeURIComponent(msg);
-  } else {
-    window.open('https://wa.me/91' + phone + '?text=' + encodeURIComponent(msg), '_blank');
-  }
+const msg = centerProfile.centerName + ' (' + (centerProfile.village || '') + ')\nDate: ' + c.date + ' (' + c.shift +
+')\nRoute No: ' + c.farmerCode + ' - ' + c.farmerName + '\nMilk: ' + c.liters + ' L | FAT: ' + c.fat +
+'%\nRate: Rs.' + c.rate + '/L\nMoney: Rs.' + c.amount.toFixed(2);
+const phone = (c.farmerPhone || '').replace(/\D/g, '');
+if (c.phoneType === 'SMS') {
+window.location.href = 'sms:+91' + phone + '?body=' + encodeURIComponent(msg);
+} else {
+window.open('https://wa.me/91' + phone + '?text=' + encodeURIComponent(msg), '_blank');
 }
-
+}
 async function loadAllFarmersBills() {
-  const start = document.getElementById('billStart').value;
-  const end = document.getElementById('billEnd').value;
-  if (!farmersList.length) farmersList = await apiFetch('/dairy/farmers');
-
-  let grandMilk = 0;
-  let grandBill = 0;
-  let activeCount = 0;
-  const rowsHtml = [];
-
-  for (const f of farmersList) {
-    try {
-      const bill = await apiFetch('/dairy/billing?farmerCode=' + f.code + '&start=' + start + '&end=' + end);
-      const totL = bill.collections.reduce((s, c) => s + c.liters, 0);
-      const rate = (f.milkType === 'COW') ? (parseFloat(document.getElementById('quickCowRate').value) || 42) : (parseFloat(document.getElementById('quickBufRate').value) || 86);
-      const calcBill = totL * rate;
-      if (totL > 0) {
-        activeCount++;
-        grandMilk += totL;
-        grandBill += calcBill;
-        const key = f.code + '_' + start + '_' + end;
-        const isConf = confirmedBills[key];
-        rowsHtml.push(
-          '<tr>' +
-          '<td><b>' + f.code + '</b></td>' +
-          '<td><b>' + f.name + '</b><br><small style="color:#64748b">' + (centerProfile.village || '') + '</small></td>' +
-          '<td>' + totL.toFixed(1) + ' L</td>' +
-          '<td><b>Rs.' + calcBill.toFixed(2) + '</b></td>' +
-          '<td>' +
-            '<button onclick="sendRowBill(' + f.code + ',\'' + f.name + '\',\'' + f.phone + '\',\'' + f.phoneType + '\',' + totL + ',' + calcBill + ',\'' + start + '\',\'' + end + '\')" style="background:#0288d1;color:#fff;border:none;padding:5px 9px;border-radius:6px;font-size:11px;margin-right:4px;cursor:pointer;">Send</button>' +
-            (isConf ? '<span class="conf-badge">CONFIRMED</span>' : '<button onclick="confirmRowBill(\'' + key + '\')" style="background:#16a34a;color:#fff;border:none;padding:5px 9px;border-radius:6px;font-size:11px;cursor:pointer;">Confirm</button>') +
-          '</td>' +
-          '</tr>'
-        );
-      }
-    } catch (e) { console.error(e); }
-  }
-
-  document.getElementById('ownerBillSummary').classList.remove('hidden');
-  document.getElementById('allBillsTableBox').classList.remove('hidden');
-  document.getElementById('ownerTotMilk').innerText = grandMilk.toFixed(1) + ' L';
-  document.getElementById('ownerTotFarmers').innerText = activeCount;
-  document.getElementById('ownerGrandBill').innerText = 'Rs. ' + grandBill.toFixed(2);
-  document.getElementById('allBillsBody').innerHTML = rowsHtml.length ? rowsHtml.join('') : '<tr><td colspan="5">No milk entries in this date range.</td></tr>';
+const start = document.getElementById('billStart').value;
+const end = document.getElementById('billEnd').value;
+if (!farmersList.length) farmersList = await apiFetch('/dairy/farmers');
+let grandMilk = 0;
+let grandBill = 0;
+periodBills = [];
+const rowsHtml = [];
+for (const f of farmersList) {
+try {
+const bill = await apiFetch('/dairy/billing?farmerCode=' + f.code + '&start=' + start + '&end=' + end);
+const totL = bill.collections.reduce((s, c) => s + c.liters, 0);
+const rate = (f.milkType === 'COW') ? (parseFloat(document.getElementById('quickCowRate').value) || 42) : (parseFloat(document.getElementById('quickBufRate').value) || 86);
+const calcBill = totL * rate;
+if (totL > 0) {
+const idx = periodBills.length;
+const key = f.code + '' + start + '' + end;
+periodBills.push({ code: f.code, name: f.name, phone: f.phone, phoneType: f.phoneType, totL: totL, amount: calcBill, start: start, end: end, key: key });
+grandMilk += totL;
+grandBill += calcBill;
+const isConf = confirmedBills[key];
+rowsHtml.push(
+'' +
+'' + f.code + '' +
+'' + f.name + '
+' + (centerProfile.village || '') + '' +
+'' + totL.toFixed(1) + ' L' +
+'Rs.' + calcBill.toFixed(2) + '' +
+'' +
+'Send' +
+(isConf ? 'CONFIRMED' : 'Confirm') +
+'' +
+''
+);
 }
-
-function sendRowBill(code, name, phone, phoneType, totL, amount, start, end) {
-  const msg = centerProfile.centerName + ' - MILK BILL\nVillage: ' + (centerProfile.village || '') +
-    '\nPeriod: ' + start + ' to ' + end + '\nRoute No: ' + code + ' - ' + name +
-    '\nTotal Milk: ' + totL.toFixed(1) + ' Liters\nTotal Bill: Rs.' + amount.toFixed(2);
-  const p = (phone || '').replace(/\D/g, '');
-  if (phoneType === 'SMS') {
-    window.location.href = 'sms:+91' + p + '?body=' + encodeURIComponent(msg);
-  } else {
-    window.open('https://wa.me/91' + p + '?text=' + encodeURIComponent(msg), '_blank');
-  }
+} catch (e) { console.error(e); }
 }
-
-function confirmRowBill(key) {
-  confirmedBills[key] = true;
-  localStorage.setItem('dd_confirmed', JSON.stringify(confirmedBills));
-  loadAllFarmersBills();
+document.getElementById('ownerBillSummary').classList.remove('hidden');
+document.getElementById('allBillsTableBox').classList.remove('hidden');
+document.getElementById('ownerTotMilk').innerText = grandMilk.toFixed(1) + ' L';
+document.getElementById('ownerTotFarmers').innerText = periodBills.length;
+document.getElementById('ownerGrandBill').innerText = 'Rs. ' + grandBill.toFixed(2);
+document.getElementById('allBillsBody').innerHTML = rowsHtml.length ? rowsHtml.join('') : 'No milk entries in this date range.';
 }
-
+function sendBillIdx(idx) {
+const b = periodBills[idx];
+if (!b) return;
+const msg = centerProfile.centerName + ' - MILK BILL\nVillage: ' + (centerProfile.village || '') +
+'\nPeriod: ' + b.start + ' to ' + b.end + '\nRoute No: ' + b.code + ' - ' + b.name +
+'\nTotal Milk: ' + b.totL.toFixed(1) + ' Liters\nTotal Bill: Rs.' + b.amount.toFixed(2);
+const p = (b.phone || '').replace(/\D/g, '');
+if (b.phoneType === 'SMS') {
+window.location.href = 'sms:+91' + p + '?body=' + encodeURIComponent(msg);
+} else {
+window.open('https://wa.me/91' + p + '?text=' + encodeURIComponent(msg), '_blank');
+}
+}
+function confirmBillIdx(idx) {
+const b = periodBills[idx];
+if (!b) return;
+confirmedBills[b.key] = true;
+localStorage.setItem('dd_confirmed', JSON.stringify(confirmedBills));
+loadAllFarmersBills();
+}
 if (token) bootApp();
-
-
