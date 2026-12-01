@@ -1,3 +1,21 @@
+function toggleMenu(open) {
+  document.getElementById('menuBackdrop').classList.toggle('hidden', !open);
+  document.getElementById('sideDrawer').classList.toggle('hidden', !open);
+}
+function openSection(sec) {
+  toggleMenu(false);
+  const titles = { entry: 'Milk Entry', farmers: 'Farmers', bills: 'Milk Bill Dashboard', rates: 'Today Milk Rate' };
+  document.getElementById('hdrTitle').innerText = titles[sec] || 'DailyDairy';
+  ['entry', 'farmers', 'bills', 'rates'].forEach(s => document.getElementById('sec-' + s).classList.add('hidden'));
+  document.getElementById('sec-' + sec).classList.remove('hidden');
+  if (sec === 'entry') setTimeout(() => document.getElementById('colCode').focus(), 100);
+  if (sec === 'farmers') renderFarmersList();
+  if (sec === 'bills') loadAllFarmersBills();
+}
+function renderFarmersList() {
+  const tb = document.getElementById('farmersTableBody');
+  if (tb) tb.innerHTML = farmersList.map(f => '<tr><td><b>' + f.farmerCode + '</b></td><td>' + f.name + '</td><td>' + f.phone + '</td><td>' + f.milkType + '</td><td>' + f.phoneType + '</td></tr>').join('');
+}
 const API_BASE = '/api';
 let token = localStorage.getItem('dd_token') || '';
 let centerProfile = JSON.parse(localStorage.getItem('dd_center') || '{}');
