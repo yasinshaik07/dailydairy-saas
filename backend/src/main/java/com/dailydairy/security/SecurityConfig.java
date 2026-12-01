@@ -22,7 +22,7 @@ public class SecurityConfig {
             .cors(c -> c.configurationSource(corsConfigurationSource()))
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(a -> a
-                .requestMatchers("/", "/index.html", "/admin.html", "/style.css", "/app.js", "/manifest.json", "/service-worker.js", "/api/auth/**", "/api/admin/**", "/api/health").permitAll()
+                .requestMatchers("/", "/*.html", "/*.css", "/*.js", "/*.json", "/*.png", "/api/auth/**", "/api/admin/**", "/api/health").permitAll()
                 .anyRequest().authenticated())
             .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
