@@ -233,7 +233,7 @@ async function loadCollections() {
   document.getElementById('liveAvgFat').innerText = avgFat.toFixed(1) + ' %';
   document.getElementById('liveTotMoney').innerText = 'Rs. ' + totA.toFixed(0);
 
-  document.getElementById('colTableBody').innerHTML = todayCollections.map((c, idx) =>
+  if(document.getElementById('colTableBody')) document.getElementById('colTableBody').innerHTML = todayCollections.map((c, idx) =>
     '<tr><td><b>' + c.farmerCode + '</b></td><td>' + c.farmerName + '</td><td>' + c.liters + 'L</td><td>' + c.fat +
     '%</td><td><b>Rs.' + c.amount.toFixed(0) + '</b></td><td><button onclick="resendIdx(' + idx + ')" style="background:#16a34a;color:#fff;border:none;padding:4px 8px;border-radius:6px;font-size:11px;cursor:pointer;">Send</button></td></tr>'
   ).join('');

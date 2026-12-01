@@ -3,117 +3,68 @@
 <head>
   <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>DailyDairy</title>
-  <link rel="manifest" href="manifest.json"/><meta name="theme-color" content="#0288d1"/><link rel="stylesheet" href="style.css"/>
+  <link rel="manifest" href="manifest.json"/><meta name="theme-color" content="#0288d1"/>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    .menu-icon{background:none;border:none;color:#fff;font-size:24px;cursor:pointer;padding:2px 6px}
+    .drawer-bg{position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:80}
+    .drawer{position:fixed;top:0;left:0;bottom:0;width:250px;background:#fff;z-index:90;box-shadow:4px 0 20px rgba(0,0,0,0.25);display:flex;flex-direction:column}
+    .drawer-head{background:#0288d1;color:#fff;padding:20px 16px}
+    .drawer-item{padding:14px 18px;border:none;background:none;text-align:left;font-size:15px;font-weight:700;color:#1e293b;border-bottom:1px solid #f1f5f9;cursor:pointer}
+    .drawer-item:hover{background:#e0f2fe;color:#0288d1}
+  </style>
 </head>
 <body>
-  <div id="lockScreen" class="hidden auth-wrap">
-    <div class="auth-box" style="padding:24px;text-align:center;">
-      <h2 style="color:#dc2626;">Account Paused</h2>
-      <p style="margin:12px 0;font-size:13px;">Contact software provider to renew.</p>
-      <button onclick="logout()" class="btn">Back</button>
-    </div>
-  </div>
+  <div id="lockScreen" class="hidden auth-wrap"><div class="auth-box" style="padding:24px;text-align:center;"><h2 style="color:#dc2626;">Account Paused</h2><p style="margin:12px 0;font-size:13px;">Contact provider to renew.</p><button onclick="logout()" class="btn">Back</button></div></div>
 
-  <div id="newFarmerModal" class="hidden modal-bg">
-    <div class="modal-card">
-      <h3 style="color:#0288d1;margin-bottom:12px;">+ Add New Farmer / Route No</h3>
-      <form onsubmit="saveFarmer(event)">
-        <label>Route / Farmer Number (e.g. 1, 2)</label>
-        <input id="fCode" type="number" required placeholder="1"/>
-        <label>Farmer Name</label>
-        <input id="fName" required placeholder="Full Name"/>
-        <label>10-Digit Mobile Number</label>
-        <input id="fPhone" type="tel" required placeholder="9876543210"/>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-          <div><label>Send Via</label><select id="fPhoneType"><option value="WHATSAPP">WhatsApp</option><option value="SMS">Normal SMS</option></select></div>
-          <div><label>Milk Type</label><select id="fMilkType"><option value="BUFFALO">Buffalo</option><option value="COW">Cow</option></select></div>
-        </div>
-        <div style="display:flex;gap:10px;margin-top:6px;">
-          <button type="button" onclick="closeFarmerModal()" class="btn" style="background:#64748b;">Cancel</button>
-          <button type="submit" class="btn btn-green">Save Farmer</button>
-        </div>
-      </form>
-    </div>
+  <div id="menuBackdrop" class="hidden drawer-bg" onclick="toggleMenu(false)"></div>
+  <div id="sideDrawer" class="hidden drawer">
+    <div class="drawer-head"><div style="font-size:18px;font-weight:900;" id="menuCenterName">DailyDairy</div><div style="font-size:12px;opacity:0.9;" id="menuVillage"></div></div>
+    <button class="drawer-item" onclick="openSection('entry')">Milk Entry</button>
+    <button class="drawer-item" onclick="openSection('farmers')">Farmers (+ Add)</button>
+    <button class="drawer-item" onclick="openSection('bills')">Milk Bill Dashboard</button>
+    <button class="drawer-item" onclick="openSection('rates')">Today Milk Rate</button>
+    <button class="drawer-item" style="color:#dc2626;margin-top:auto;" onclick="completeShiftAndExit()">Complete Shift &amp; Exit</button>
   </div>
 
   <div id="authScreen" class="auth-wrap">
     <div class="auth-box">
-      <div style="background:#0288d1;color:#fff;padding:22px;text-align:center;">
-        <h2>DailyDairy</h2>
-        <p style="font-size:12px;opacity:0.9;">Milk Collection &amp; Billing SaaS</p>
-      </div>
-      <div class="tabs">
-        <button type="button" id="tabLoginBtn" class="active" onclick="showAuthTab('login')">Login</button>
-        <button type="button" id="tabRegBtn" onclick="showAuthTab('register')">New Registration</button>
-      </div>
+      <div style="background:#0288d1;color:#fff;padding:22px;text-align:center;"><h2>DailyDairy</h2><p style="font-size:12px;opacity:0.9;">Milk Collection &amp; Billing</p></div>
+      <div class="tabs"><button type="button" id="tabLoginBtn" class="active" onclick="showAuthTab('login')">Login</button><button type="button" id="tabRegBtn" onclick="showAuthTab('register')">New Registration</button></div>
       <div style="padding:20px;">
-        <form id="loginForm" onsubmit="handleLogin(event)">
-          <label>Username (Email)</label>
-          <input id="loginEmail" type="email" required placeholder="center@gmail.com"/>
-          <label>Password</label>
-          <input id="loginPass" type="password" required placeholder="Enter Password"/>
-          <button type="submit" class="btn">Sign In</button>
-        </form>
-        <form id="regForm" onsubmit="handleRegister(event)" style="display:none;">
-          <label>Milk Center Name</label>
-          <input id="regCenter" placeholder="e.g. Sri Sai Dairy" required/>
-          <label>Village Name</label>
-          <input id="regVillage" placeholder="Village" required/>
-          <label>Center Phone Number</label>
-          <input id="regPhone" type="tel" placeholder="10-digit Mobile" required/>
-          <label>Create Username (Email)</label>
-          <input id="regEmail" type="email" placeholder="owner@gmail.com" required/>
-          <label>Create Password</label>
-          <input id="regPass" type="password" placeholder="Create Password" required/>
-          <button type="submit" class="btn btn-green">Register Center Account</button>
-        </form>
+        <form id="loginForm" onsubmit="handleLogin(event)"><label>Username (Email)</label><input id="loginEmail" type="email" required placeholder="center@gmail.com"/><label>Password</label><input id="loginPass" type="password" required placeholder="Password"/><button type="submit" class="btn">Sign In</button></form>
+        <form id="regForm" onsubmit="handleRegister(event)" style="display:none;"><label>Center Name</label><input id="regCenter" required/><label>Village</label><input id="regVillage" required/><label>Phone</label><input id="regPhone" type="tel" required/><label>Email</label><input id="regEmail" type="email" required/><label>Password</label><input id="regPass" type="password" required/><button type="submit" class="btn btn-green">Register Account</button></form>
       </div>
     </div>
   </div>
   <div id="appShell" class="hidden">
     <div class="topbar">
       <div class="topbar-left">
-        <span id="hdrCenterName">DailyDairy</span>
-        <span id="hdrVillage" style="font-size:12px;opacity:0.85;"></span>
+        <button class="menu-icon" onclick="toggleMenu(true)">&#9776;</button>
+        <span id="hdrTitle">Milk Entry</span>
       </div>
-      <div style="display:flex;gap:8px;">
-        <button onclick="switchMainView('entry')" class="nav-btn">Milk Entry</button>
-        <button onclick="switchMainView('bills')" class="nav-btn" style="background:#16a34a;">Milk Bill</button>
-        <button onclick="completeShiftAndExit()" class="exit-btn">Complete Shift &amp; Exit</button>
-      </div>
+      <button onclick="openSection('farmers')" class="new-user-btn">+ New Farmer</button>
     </div>
 
     <div class="container">
-      <div class="top-controls">
-        <div class="corner-rate">
-          <span>TODAY RATE: Buf Rs.</span><input id="quickBufRate" type="number" step="0.5"/>
-          <span>Cow Rs.</span><input id="quickCowRate" type="number" step="0.5"/>
-          <button onclick="quickUpdateRates()" style="background:#0288d1;color:#fff;border:none;padding:6px 10px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">Update</button>
-        </div>
-        <button onclick="openFarmerModal()" class="new-user-btn">+ New Farmer</button>
-      </div>
-
-      <div id="view-entry">
+      <!-- VIEW 1: ULTRA-CLEAN MILK ENTRY (NO TABLE CLUTTER) -->
+      <div id="sec-entry">
         <div class="box">
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px;">
             <div><label>Date</label><input id="colDate" type="date" onchange="loadCollections()"/></div>
-            <div><label>Shift (Morning / Evening)</label><select id="colShift" onchange="loadCollections()"><option value="MORNING">Morning</option><option value="EVENING">Evening</option></select></div>
+            <div><label>Shift</label><select id="colShift" onchange="loadCollections()"><option value="MORNING">Morning</option><option value="EVENING">Evening</option></select></div>
           </div>
-
           <label>1. Route / Farmer Number (Enter)</label>
           <input id="colCode" class="fast-input" type="number" oninput="onFarmerCodeInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('colLiters').focus();}" placeholder="1"/>
           <div id="colFarmerPreview" class="hidden" style="background:#dcfce7;color:#166534;padding:8px 12px;border-radius:8px;font-size:13px;font-weight:800;margin-bottom:10px;"></div>
-
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
             <div><label>2. Milk Liters (Enter)</label><input id="colLiters" class="fast-input" type="number" step="0.01" oninput="calcLiveMoney()" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('colFat').focus();}" placeholder="1.5"/></div>
             <div><label>3. FAT % (Enter = Send)</label><input id="colFat" class="fast-input" type="number" step="0.1" oninput="calcLiveMoney()" onkeydown="if(event.key==='Enter'){event.preventDefault();instantSaveAndSend();}" placeholder="7.4"/></div>
           </div>
-
           <div style="background:#e0f2fe;padding:10px;border-radius:8px;text-align:center;margin-bottom:12px;">
             <span style="font-size:11px;font-weight:700;color:#0369a1;">CALCULATED MONEY</span>
             <div id="liveEntryMoney" style="font-size:20px;font-weight:900;color:#0284c7;">Rs. 0.00</div>
           </div>
-
           <button type="button" onclick="instantSaveAndSend()" class="btn btn-green" style="font-size:16px;padding:14px;">Save &amp; Direct Send (WhatsApp / SMS)</button>
         </div>
 
@@ -122,35 +73,62 @@
           <div><small>AVG FAT</small><b id="liveAvgFat">0.0 %</b></div>
           <div><small>SHIFT MONEY</small><b id="liveTotMoney">Rs. 0</b></div>
         </div>
+      </div>
 
-        <div class="box" style="margin-top:14px;overflow-x:auto;">
-          <table><thead><tr><th>Route No</th><th>Farmer Name</th><th>Milk</th><th>FAT</th><th>Money</th><th>Resend</th></tr></thead><tbody id="colTableBody"></tbody></table>
+      <!-- VIEW 2: FARMERS -->
+      <div id="sec-farmers" class="hidden">
+        <div class="box">
+          <h3 style="color:#0288d1;margin-bottom:10px;">+ Add New Farmer / Route No</h3>
+          <form onsubmit="saveFarmer(event)">
+            <div style="display:grid;grid-template-columns:1fr 2fr;gap:10px;">
+              <div><label>Route No</label><input id="fCode" type="number" required placeholder="1"/></div>
+              <div><label>Farmer Name</label><input id="fName" required placeholder="Full Name"/></div>
+            </div>
+            <label>10-Digit Mobile Number</label><input id="fPhone" type="tel" required placeholder="9876543210"/>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div><label>Send Via</label><select id="fPhoneType"><option value="WHATSAPP">WhatsApp</option><option value="SMS">Normal SMS</option></select></div>
+              <div><label>Milk Type</label><select id="fMilkType"><option value="BUFFALO">Buffalo</option><option value="COW">Cow</option></select></div>
+            </div>
+            <button type="submit" class="btn btn-green">Save Farmer</button>
+          </form>
+        </div>
+        <div class="box" style="overflow-x:auto;">
+          <table><thead><tr><th>Route</th><th>Name</th><th>Phone</th><th>Type</th><th>Via</th></tr></thead><tbody id="farmersTableBody"></tbody></table>
         </div>
       </div>
 
-      <div id="view-bills" class="hidden">
+      <!-- VIEW 3: MILK BILL DASHBOARD -->
+      <div id="sec-bills" class="hidden">
         <div class="box">
           <h3 style="color:#0288d1;margin-bottom:10px;">10-Day Milk Bill Dashboard</h3>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-            <div><label>From Date (e.g. 21-11-26)</label><input id="billStart" type="date"/></div>
-            <div><label>To Date (e.g. 30-11-26)</label><input id="billEnd" type="date"/></div>
+            <div><label>From Date</label><input id="billStart" type="date"/></div>
+            <div><label>To Date</label><input id="billEnd" type="date"/></div>
           </div>
           <button onclick="loadAllFarmersBills()" class="btn">Calculate All Route Bills</button>
         </div>
-
         <div id="ownerBillSummary" class="hidden summary-strip" style="margin-top:0;margin-bottom:14px;background:linear-gradient(135deg,#15803d,#16a34a);">
-          <div><small>TOTAL MILK (PERIOD)</small><b id="ownerTotMilk">0.0 L</b></div>
-          <div><small>TOTAL FARMERS</small><b id="ownerTotFarmers">0</b></div>
+          <div><small>TOTAL MILK</small><b id="ownerTotMilk">0.0 L</b></div>
+          <div><small>FARMERS</small><b id="ownerTotFarmers">0</b></div>
           <div><small>OWNER TOTAL BILL</small><b id="ownerGrandBill">Rs. 0</b></div>
         </div>
-
         <div id="allBillsTableBox" class="hidden box" style="overflow-x:auto;">
-          <table><thead><tr><th>Route No</th><th>Farmer &amp; Village</th><th>Total Milk</th><th>Total Bill</th><th>Action</th></tr></thead><tbody id="allBillsBody"></tbody></table>
+          <table><thead><tr><th>Route</th><th>Farmer &amp; Village</th><th>Milk</th><th>Bill</th><th>Action</th></tr></thead><tbody id="allBillsBody"></tbody></table>
+        </div>
+      </div>
+
+      <!-- VIEW 4: TODAY MILK RATE -->
+      <div id="sec-rates" class="hidden">
+        <div class="box">
+          <h3 style="color:#0288d1;margin-bottom:12px;">Update Today Milk Rate</h3>
+          <label>Buffalo Milk Rate (Rs. / Liter)</label><input id="quickBufRate" type="number" step="0.5"/>
+          <label>Cow Milk Rate (Rs. / Liter)</label><input id="quickCowRate" type="number" step="0.5"/>
+          <button onclick="quickUpdateRates()" class="btn btn-green">Save New Rate</button>
         </div>
       </div>
     </div>
   </div>
   <script src="app.js"></script>
-<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}</script></body>
+  <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}</script>
+</body>
 </html>
-
