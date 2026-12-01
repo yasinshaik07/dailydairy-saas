@@ -178,7 +178,7 @@ function sendInstantReceipt(c) {
   const msg = `${centerProfile.centerName}\nDate: ${c.date} (${c.shift})\nCode: ${c.farmerCode} - ${c.farmerName}\nMilk: ${c.liters} L | FAT: ${c.fat}%\nRate: Rs.${c.rate}/L\nTotal: Rs.${c.amount.toFixed(2)}`;
   const phone = (c.farmerPhone || '').replace(/\D/g, '');
   if (c.phoneType === 'SMS') window.open(`sms:+91${phone}?body=${encodeURIComponent(msg)}`, '_blank');
-  else window.open(`https://wa.me{phone}?text=${encodeURIComponent(msg)}`, '_blank');
+  else window.open(`https://wa.me${phone}?text=${encodeURIComponent(msg)}`, '_blank');
 }
 
 function shareShiftSummaryWhatsApp() {
@@ -260,3 +260,4 @@ async function saveSettings(e) {
 }
 
 if (token) bootApp();
+
