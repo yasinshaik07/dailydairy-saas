@@ -1,0 +1,281 @@
+﻿<!DOCTYPE html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DailyDairy — Smart Milk Collection & Billing</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cloudflare.com"></script>
+  <script src="https://cloudflare.com"></script>
+  <script src="https://cloudflare.com"></script>
+</head>
+<body>
+
+  <div id="lockScreen" class="hidden auth-bg" style="position:fixed;inset:0;z-index:99;">
+    <div class="auth-card" style="padding:32px;text-align:center;">
+      <div style="font-size:42px;margin-bottom:10px;">🔒</div>
+      <h2 style="font-size:20px;font-weight:900;color:#dc2626;margin-bottom:8px;">Access Temporarily Paused</h2>
+      <p style="font-size:13px;color:#475569;margin-bottom:20px;">మీ పాల కేంద్రం సేవలు తాత్కాలికంగా నిలిపివేయబడ్డాయి. దయచేసి అడ్మిన్‌ను సంప్రదించండి.</p>
+      <button onclick="logout()" class="btn btn-blue">Back to Login</button>
+    </div>
+  </div>
+
+  <div id="authScreen" class="auth-bg">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="app-icon-big">🥛</div>
+        <h1>DailyDairy</h1>
+        <p>Milk Collection Center & 10-Day Billing App</p>
+      </div>
+      <div class="auth-body">
+        <div class="tab-switch">
+          <button id="tabLoginBtn" class="active" onclick="switchAuthTab('login')">Center Login</button>
+          <button id="tabRegBtn" onclick="switchAuthTab('register')">New Center</button>
+        </div>
+
+        <form id="loginForm" onsubmit="handleLogin(event)">
+          <label>Center Email</label>
+          <input id="loginEmail" type="email" required placeholder="center@dailydairy.in" />
+          <label>Password</label>
+          <input id="loginPass" type="password" required placeholder="••••••••" />
+          <button type="submit" class="btn btn-blue">Sign In to Center</button>
+        </form>
+
+        <form id="regForm" onsubmit="handleRegister(event)" class="hidden">
+          <input id="regCenter" type="text" required placeholder="Milk Center Name (e.g. Sri Sai Milk Center)" />
+          <input id="regVillage" type="text" required placeholder="Village / Town (e.g. Kavali)" />
+          <input id="regPhone" type="tel" required placeholder="Center Phone Number" />
+          <input id="regEmail" type="email" required placeholder="Email ID" />
+          <input id="regPass" type="password" required placeholder="Create Password" />
+          <button type="submit" class="btn btn-green">Create Center Account</button>
+        </form>
+
+        <div id="adminPanel" class="hidden" style="margin-top:12px;">
+          <input id="adminKeyInput" type="password" placeholder="Master Admin Key" />
+          <button onclick="loadAdminCenters()" class="btn btn-blue btn-sm" style="width:100%;margin-bottom:10px;">Load All Centers</button>
+          <div id="adminCentersList" style="max-height:200px;overflow-y:auto;font-size:12px;"></div>
+        </div>
+
+        <button id="tabAdminBtn" onclick="switchAuthTab('admin')" class="admin-link">🔑 Admin Control</button>
+      </div>
+    </div>
+  </div>
+  <div id="appShell" class="hidden">
+    <header class="app-header">
+      <div class="header-inner">
+        <div>
+          <div id="hdrCenterName" class="center-title">Milk Collection Center</div>
+          <div id="hdrSub" class="center-sub">Village • Ph: 0000000000</div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span id="netBadge" style="font-size:11px;background:#16a34a;padding:4px 9px;border-radius:99px;font-weight:700;">● Online</span>
+          <button onclick="toggleLang()" class="pill-btn">తెలుగు / EN</button>
+          <button onclick="logout()" class="pill-btn" style="background:#dc2626;">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- 1. HOME / DASHBOARD -->
+      <section id="tab-home">
+        <div class="rate-strip">
+          <span style="font-size:12px;font-weight:800;color:#475569;">TODAY'S MILK RATE</span>
+          <span id="activeRateBanner" class="rate-badge">Buffalo ₹86/L | Cow ₹42/L</span>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-box"><span data-i18n="kpiMilk">Today's Milk</span><h2 id="kpiLiters" style="color:#1d4ed8;">0.0 L</h2></div>
+          <div class="kpi-box"><span data-i18n="kpiPayout">Today's Payout</span><h2 id="kpiAmount" style="color:#15803d;">₹ 0</h2></div>
+          <div class="kpi-box"><span data-i18n="kpiFarmers">Total Farmers</span><h2 id="kpiFarmers">0</h2></div>
+          <div class="kpi-box"><span data-i18n="kpiDue">Pending Advance</span><h2 id="kpiDue" style="color:#dc2626;">₹ 0</h2></div>
+        </div>
+
+        <div class="menu-grid">
+          <div class="menu-tile" onclick="showTab('collection')">
+            <div class="tile-icon ic-blue">🥛</div>
+            <h3>Daily Milk Entry</h3>
+            <p>Morning / Evening Shift & Receipt</p>
+          </div>
+          <div class="menu-tile" onclick="showTab('farmers')">
+            <div class="tile-icon ic-green">👨‍🌾</div>
+            <h3>Farmers List</h3>
+            <p>Add / Manage Village Farmers</p>
+          </div>
+          <div class="menu-tile" onclick="showTab('billing')">
+            <div class="tile-icon ic-purple">🧾</div>
+            <h3>10-Day Bills</h3>
+            <p>3 Cycles / Month + A4 PDF</p>
+          </div>
+          <div class="menu-tile" onclick="showTab('advances')">
+            <div class="tile-icon ic-amber">🌾</div>
+            <h3>Feed & Advance</h3>
+            <p>Cattle Feed & Cash Loans</p>
+          </div>
+          <div class="menu-tile" onclick="showTab('dispatch')">
+            <div class="tile-icon ic-cyan">🚛</div>
+            <h3>Can Dispatch</h3>
+            <p>Vehicle Milk Cans Log</p>
+          </div>
+          <div class="menu-tile" onclick="showTab('settings')">
+            <div class="tile-icon ic-rose">⚙️</div>
+            <h3>Milk Rates</h3>
+            <p>Change ₹86 / ₹90 / FAT Rate</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. MILK ENTRY -->
+      <section id="tab-collection" class="hidden">
+        <div class="card">
+          <div class="card-title">
+            <span data-i18n="navCollection">🥛 Daily Milk Entry</span>
+            <button onclick="exportBulkSmsExcel()" class="btn btn-green btn-sm">📥 Bulk SMS Excel</button>
+          </div>
+          <form onsubmit="saveCollection(event)">
+            <div class="form-row">
+              <div><label>Date</label><input id="colDate" type="date" onchange="loadCollections()" required /></div>
+              <div><label>Shift</label><select id="colShift"><option value="MORNING">☀️ Morning / ఉదయం</option><option value="EVENING">🌙 Evening / సాయంత్రం</option></select></div>
+              <div><label>Farmer Code</label><input id="colCode" type="number" oninput="onFarmerCodeInput()" placeholder="e.g. 101" required /></div>
+              <div><label>Liters (లీటర్లు)</label><input id="colLiters" type="number" step="0.01" oninput="calcColAmount()" placeholder="0.00" required /></div>
+              <div><label>FAT %</label><input id="colFat" type="number" step="0.1" oninput="onFatChange()" placeholder="6.5" required /></div>
+              <div><label>SNF % (Opt)</label><input id="colSnf" type="number" step="0.1" placeholder="8.5" /></div>
+              <div><label>Rate ₹/L</label><input id="colRate" type="number" step="0.01" oninput="calcColAmount()" placeholder="86" required /></div>
+              <div><label>Total Amount</label><div id="colTotalDisplay" style="padding:11px 14px;background:#eff6ff;border-radius:12px;font-weight:900;color:#1d4ed8;font-size:16px;">₹ 0.00</div></div>
+            </div>
+            <div id="colFarmerPreview" class="hidden" style="background:#dcfce7;color:#15803d;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:800;margin-bottom:12px;"></div>
+            <button type="submit" class="btn btn-blue">Save Entry & Send Receipt</button>
+          </form>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Code</th><th>Farmer</th><th>Shift</th><th>Liters</th><th>FAT</th><th>Rate</th><th>Amount</th><th>Receipt</th></tr></thead>
+            <tbody id="colTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3. FARMERS -->
+      <section id="tab-farmers" class="hidden">
+        <div class="card">
+          <div class="card-title">👨‍🌾 Add / Update Farmer</div>
+          <form onsubmit="saveFarmer(event)">
+            <div class="form-row">
+              <div><label>Code</label><input id="fCode" type="number" placeholder="101" required /></div>
+              <div><label>Farmer Name</label><input id="fName" type="text" placeholder="Full Name" required /></div>
+              <div><label>10-Digit Phone</label><input id="fPhone" type="tel" placeholder="9876543210" required /></div>
+              <div><label>Phone Type</label><select id="fPhoneType"><option value="WHATSAPP">Smartphone (WhatsApp)</option><option value="SMS">Keypad Phone (SMS)</option></select></div>
+              <div><label>Milk Type</label><select id="fMilkType"><option value="BUFFALO">Buffalo / గేదె</option><option value="COW">Cow / ఆవు</option></select></div>
+            </div>
+            <button type="submit" class="btn btn-green">Save Farmer</button>
+          </form>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Code</th><th>Name</th><th>Phone</th><th>Msg</th><th>Milk</th><th>Advance Due</th><th>Action</th></tr></thead>
+            <tbody id="farmersTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 4. 10-DAY BILLING -->
+      <section id="tab-billing" class="hidden">
+        <div class="card">
+          <div class="card-title">🧾 10-Day Billing (నెలకు 3 బిల్లులు)</div>
+          <div class="form-row">
+            <div><label>Month</label><input id="billMonth" type="month" onchange="applyBillingCycle()" /></div>
+            <div><label>10-Day Cycle</label><select id="billCycle" onchange="applyBillingCycle()"><option value="1">Cycle 1 (1 – 10 తేదీ)</option><option value="2">Cycle 2 (11 – 20 తేదీ)</option><option value="3">Cycle 3 (21 – 31 తేదీ)</option></select></div>
+            <div><label>From Date</label><input id="billStart" type="date" /></div>
+            <div><label>To Date</label><input id="billEnd" type="date" /></div>
+            <div><label>Farmer Code</label><input id="billCode" type="number" placeholder="101" /></div>
+          </div>
+          <button onclick="generateBillPreview()" class="btn btn-blue">Calculate 10-Day Bill</button>
+        </div>
+
+        <div id="billSummaryCard" class="hidden card">
+          <div class="card-title">
+            <div><div id="billFarmerTitle">Farmer Bill</div><div id="billRangeText" style="font-size:11px;color:#64748b;"></div></div>
+            <div style="display:flex;gap:8px;">
+              <button onclick="downloadBillPdf()" class="btn-red">📄 Download PDF</button>
+              <button onclick="settleFarmerDue()" class="btn btn-green btn-sm">✅ Settle Due</button>
+            </div>
+          </div>
+          <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);">
+            <div class="kpi-box"><span>Gross Milk ₹</span><h2 id="billGross" style="color:#1d4ed8;">₹0</h2></div>
+            <div class="kpi-box"><span>Advance Due ₹</span><h2 id="billDue" style="color:#dc2626;">₹0</h2></div>
+            <div class="kpi-box"><span>Net Payable ₹</span><h2 id="billNet" style="color:#15803d;">₹0</h2></div>
+          </div>
+          <div class="table-wrap">
+            <table><thead><tr><th>Date</th><th>Shift</th><th>Liters</th><th>FAT</th><th>Rate</th><th>Amount</th></tr></thead><tbody id="billItemsBody"></tbody></table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. FEED & ADVANCES -->
+      <section id="tab-advances" class="hidden">
+        <div class="card">
+          <div class="card-title">🌾 Cattle Feed (దాణా) / Cash Advance</div>
+          <form onsubmit="saveAdvance(event)">
+            <div class="form-row">
+              <div><label>Farmer Code</label><input id="advCode" type="number" placeholder="101" required /></div>
+              <div><label>Type</label><select id="advType"><option value="FEED">Cattle Feed / పశువుల దాణా</option><option value="CASH">Cash Advance / నగదు</option></select></div>
+              <div><label>Amount ₹</label><input id="advAmount" type="number" step="1" placeholder="1200" required /></div>
+              <div><label>Note</label><input id="advNote" type="text" placeholder="e.g. 2 Bags Feed" /></div>
+            </div>
+            <button type="submit" class="btn btn-blue">Add Feed / Advance</button>
+          </form>
+        </div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Date</th><th>Code</th><th>Farmer</th><th>Type</th><th>Note</th><th>Amount</th></tr></thead><tbody id="advTableBody"></tbody></table>
+        </div>
+      </section>
+
+      <section id="tab-dispatch" class="hidden">
+        <div class="card">
+          <div class="card-title">🚛 Driver Milk Can Dispatch</div>
+          <form onsubmit="saveDispatch(event)">
+            <div class="form-row">
+              <div><label>Date</label><input id="dispDate" type="date" required /></div>
+              <div><label>Shift</label><select id="dispShift"><option value="MORNING">Morning</option><option value="EVENING">Evening</option></select></div>
+              <div><label>Driver Name</label><input id="dispDriver" type="text" placeholder="Driver Name" required /></div>
+              <div><label>Total Cans</label><input id="dispCans" type="number" placeholder="6" required /></div>
+              <div><label>Total Liters</label><input id="dispLiters" type="number" step="0.1" placeholder="240" required /></div>
+            </div>
+            <button type="submit" class="btn btn-green">Log Can Dispatch</button>
+          </form>
+        </div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Date</th><th>Shift</th><th>Driver</th><th>Cans</th><th>Liters</th></tr></thead><tbody id="dispTableBody"></tbody></table>
+        </div>
+      </section>
+
+      <section id="tab-settings" class="hidden">
+        <div class="card">
+          <div class="card-title">⚙️ Milk Rates & Center Settings</div>
+          <form onsubmit="saveSettings(event)">
+            <div class="form-row">
+              <div><label>Center Name</label><input id="setCenterName" type="text" required /></div>
+              <div><label>Village / Town</label><input id="setVillage" type="text" required /></div>
+              <div><label>Center Phone</label><input id="setPhone" type="tel" required /></div>
+              <div><label>Rate Mode</label><select id="setRateMode"><option value="DIRECT">Direct Liter Rate (₹86, ₹90)</option><option value="FAT">FAT % × Multiplier</option></select></div>
+              <div><label>Buffalo Rate (₹/L)</label><input id="setBufRate" type="number" step="0.1" required /></div>
+              <div><label>Cow Rate (₹/L)</label><input id="setCowRate" type="number" step="0.1" required /></div>
+              <div><label>FAT Multiplier (1% FAT ₹)</label><input id="setFatMult" type="number" step="0.01" required /></div>
+            </div>
+            <button type="submit" class="btn btn-blue">Save Rates & Settings</button>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button onclick="showTab('home')" id="nav-home" class="bnav-btn active-nav"><span class="ico">🏠</span><span>Home</span></button>
+      <button onclick="showTab('collection')" id="nav-collection" class="bnav-btn"><span class="ico">🥛</span><span>Milk Entry</span></button>
+      <button onclick="showTab('farmers')" id="nav-farmers" class="bnav-btn"><span class="ico">👨‍🌾</span><span>Farmers</span></button>
+      <button onclick="showTab('billing')" id="nav-billing" class="bnav-btn"><span class="ico">🧾</span><span>10-Day Bill</span></button>
+      <button onclick="showTab('settings')" id="nav-settings" class="bnav-btn"><span class="ico">⚙️</span><span>Rates</span></button>
+    </nav>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

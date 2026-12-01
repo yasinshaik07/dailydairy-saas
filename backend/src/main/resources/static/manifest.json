@@ -1,0 +1,9 @@
+﻿{
+  "name": "DailyDairy - Smart Milk Collection & Billing",
+  "short_name": "DailyDairy",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f4c81",
+  "theme_color": "#0f4c81",
+  "icons": [{ "src": "https://flaticon.com", "sizes": "512x512", "type": "image/png" }]
+}

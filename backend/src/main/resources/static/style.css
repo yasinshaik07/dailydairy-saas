@@ -1,0 +1,75 @@
+﻿* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif; }
+body { background: #f0f4f8; color: #1e293b; min-height: 100vh; padding-bottom: 76px; }
+.hidden { display: none !important; }
+
+/* Login Screen - Clean Dairy App Look */
+.auth-bg { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; background: linear-gradient(160deg, #1e3a8a 0%, #2563eb 50%, #16a34a 100%); margin-bottom: -76px; }
+.auth-card { background: #ffffff; width: 100%; max-width: 410px; border-radius: 24px; overflow: hidden; box-shadow: 0 20px 45px rgba(0,0,0,0.3); }
+.auth-header { background: #ffffff; color: #1e3a8a; padding: 28px 24px 16px; text-align: center; }
+.app-icon-big { width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 18px; background: linear-gradient(135deg, #2563eb, #16a34a); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 32px; box-shadow: 0 8px 20px rgba(37,99,235,0.3); }
+.auth-header h1 { font-size: 26px; font-weight: 900; color: #0f172a; }
+.auth-header p { font-size: 13px; color: #64748b; margin-top: 4px; }
+.auth-body { padding: 16px 24px 24px; }
+.tab-switch { display: flex; background: #f1f5f9; padding: 4px; border-radius: 12px; margin-bottom: 18px; }
+.tab-switch button { flex: 1; padding: 10px; border: none; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; background: transparent; color: #64748b; }
+.tab-switch button.active { background: #2563eb; color: #ffffff; box-shadow: 0 2px 8px rgba(37,99,235,0.3); }
+.admin-link { display: block; text-align: center; margin-top: 14px; font-size: 11px; color: #94a3b8; background: none; border: none; cursor: pointer; width: 100%; }
+
+/* Form Controls */
+label { display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 4px; }
+input, select { width: 100%; padding: 12px 14px; border: 1.5px solid #cbd5e1; border-radius: 12px; font-size: 14px; margin-bottom: 12px; background: #f8fafc; color: #0f172a; }
+input:focus, select:focus { outline: none; border-color: #2563eb; background: #fff; box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+.btn { width: 100%; padding: 13px; border: none; border-radius: 12px; font-size: 14px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.btn-blue { background: linear-gradient(135deg, #1d4ed8, #2563eb); color: #fff; box-shadow: 0 4px 12px rgba(37,99,235,0.3); }
+.btn-green { background: linear-gradient(135deg, #15803d, #16a34a); color: #fff; box-shadow: 0 4px 12px rgba(22,163,74,0.3); }
+.btn-red { background: #dc2626; color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; border: none; cursor: pointer; }
+.btn-sm { width: auto; padding: 8px 14px; font-size: 12px; border-radius: 9px; }
+
+/* App Top Header */
+.app-header { background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 30; box-shadow: 0 4px 12px rgba(30,58,138,0.25); }
+.header-inner { max-width: 960px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; }
+.center-title { font-size: 17px; font-weight: 800; }
+.center-sub { font-size: 11px; color: #bfdbfe; }
+.pill-btn { background: rgba(255,255,255,0.18); color: #fff; border: none; padding: 6px 11px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
+
+/* Main Container & Dairy App Grid */
+.container { max-width: 960px; margin: 0 auto; padding: 14px; }
+.rate-strip { background: #ffffff; border-radius: 14px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border-left: 5px solid #16a34a; }
+.rate-badge { background: #dcfce7; color: #15803d; padding: 5px 12px; border-radius: 99px; font-size: 12px; font-weight: 800; }
+
+.kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+@media(min-width: 768px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+.kpi-box { background: #fff; padding: 15px; border-radius: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); border: 1px solid #e2e8f0; }
+.kpi-box span { font-size: 11px; font-weight: 700; color: #64748b; }
+.kpi-box h2 { font-size: 22px; font-weight: 900; margin-top: 4px; color: #0f172a; }
+
+/* App Menu Grid (Like Real Dairy Apps) */
+.menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+@media(min-width: 768px) { .menu-grid { grid-template-columns: repeat(3, 1fr); } }
+.menu-tile { background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 18px 14px; text-align: center; cursor: pointer; box-shadow: 0 3px 10px rgba(0,0,0,0.04); transition: 0.15s; }
+.menu-tile:active { transform: scale(0.97); }
+.tile-icon { width: 50px; height: 50px; border-radius: 14px; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+.ic-blue { background: #dbeafe; color: #1d4ed8; }
+.ic-green { background: #dcfce7; color: #15803d; }
+.ic-amber { background: #fef3c7; color: #b45309; }
+.ic-purple { background: #f3e8ff; color: #7e22ce; }
+.ic-cyan { background: #cffafe; color: #0e7490; }
+.ic-rose { background: #ffe4e6; color: #be123c; }
+.menu-tile h3 { font-size: 14px; font-weight: 800; color: #0f172a; }
+.menu-tile p { font-size: 11px; color: #64748b; margin-top: 3px; }
+
+/* Cards & Tables */
+.card { background: #fff; border-radius: 18px; padding: 18px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; margin-bottom: 14px; }
+.card-title { font-size: 16px; font-weight: 800; color: #1e3a8a; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; }
+.form-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+@media(min-width: 768px) { .form-row { grid-template-columns: repeat(4, 1fr); } }
+.table-wrap { overflow-x: auto; background: #fff; border-radius: 16px; border: 1px solid #e2e8f0; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { background: #f8fafc; color: #475569; font-weight: 800; text-align: left; padding: 11px; border-bottom: 1.5px solid #e2e8f0; }
+td { padding: 11px; border-bottom: 1px solid #f1f5f9; }
+
+/* Bottom Native App Navigation Bar */
+.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #ffffff; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-around; padding: 6px 0 8px; z-index: 40; box-shadow: 0 -4px 12px rgba(0,0,0,0.06); }
+.bnav-btn { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; font-weight: 700; color: #64748b; cursor: pointer; flex: 1; }
+.bnav-btn span.ico { font-size: 20px; }
+.bnav-btn.active-nav { color: #2563eb; }
