@@ -1,4 +1,4 @@
-name: KeepAlive
+name: KeepAlive24x7
 on:
   schedule:
     - cron: '*/10 * * * *'
@@ -7,4 +7,4 @@ jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - run: curl -s https://dailydairy-saas.onrender.com/api/health
+      - run: curl -s https://://onrender.com/api/health
