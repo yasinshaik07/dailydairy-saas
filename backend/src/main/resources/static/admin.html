@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>DailyDairy Master Admin</title>
+  <style>
+    body{font-family:Segoe UI,sans-serif;background:#0f172a;color:#fff;padding:20px}
+    .box{max-width:600px;margin:0 auto;background:#1e293b;padding:24px;border-radius:14px}
+    input{width:100%;padding:12px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;margin-bottom:12px}
+    button{padding:11px 16px;border:none;border-radius:8px;font-weight:700;cursor:pointer;color:#fff}
+    .row{display:flex;justify-content:space-between;align-items:center;padding:12px;border-bottom:1px solid #334155}
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>DailyDairy Super Admin Control</h2>
+    <p style="color:#94a3b8;font-size:13px;margin-bottom:16px;">Manage sold Dairy Centers (Subscription ON/OFF)</p>
+    <input id="k" type="password" placeholder="Enter Master Secret Key"/>
+    <button onclick="load()" style="background:#0288d1;width:100%;margin-bottom:16px;">Load All Centers</button>
+    <div id="list"></div>
+  </div>
+  <script>
+    async function load(){
+      const r=await fetch('/api/admin/centers',{headers:{'X-Admin-Key':document.getElementById('k').value}});
+      if(!r.ok)return alert('Wrong Key');
+      const d=await r.json();
+      document.getElementById('list').innerHTML=d.map(c=>`<div class="row"><div><b>${c.centerName}</b> (${c.village})<br><small style="color:#94a3b8">${c.email} | Ph: ${c.phone}</small></div><button onclick="tog(${c.id},${!c.locked})" style="background:${c.locked?'#16a34a':'#dc2626'}">${c.locked?'ACTIVATE':'LOCK'}</button></div>`).join('');
+    }
+    async function tog(id,l){
+      await fetch('/api/admin/centers/'+id+'/lock',{method:'POST',headers:{'Content-Type':'application/json','X-Admin-Key':document.getElementById('k').value},body:JSON.stringify({locked:l})});
+      load();
+    }
+  </script>
+</body>
+</html>
