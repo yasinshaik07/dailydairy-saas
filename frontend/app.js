@@ -9,7 +9,7 @@ let currentLang = localStorage.getItem('dd_lang') || 'te';
 
 const i18n = {
   en: { navHome: "Dashboard", navCollection: "Milk Entry", navFarmers: "Farmers", navBilling: "10-Day Bills", navAdvances: "Feed & Advances", navDispatch: "Can Dispatch", navSettings: "Milk Rates & Center", kpiMilk: "Today's Milk", kpiPayout: "Today's Payout", kpiFarmers: "Total Farmers", kpiDue: "Pending Feed/Adv" },
-  te: { navHome: "డ్యాష్‌బోర్డ్", navCollection: "పాల సేకరణ", navFarmers: "రైతులు", navBilling: "10 రోజుల బిల్లులు", navAdvances: "దాణా & అడ్వాన్స్", navDispatch: "క్యాన్ డిస్పాచ్", navSettings: "పాల రేట్లు & సెంటర్", kpiMilk: "నేటి పాలు", kpiPayout: "నేటి చెల్లింపు", kpiFarmers: "మొత్తం రైతులు", kpiDue: "బాకీ / అడ్వాన్స్" }
+  te: { navHome: "à°¡à±à°¯à°¾à°·à±â€Œà°¬à±‹à°°à±à°¡à±", navCollection: "à°ªà°¾à°² à°¸à±‡à°•à°°à°£", navFarmers: "à°°à±ˆà°¤à±à°²à±", navBilling: "10 à°°à±‹à°œà±à°² à°¬à°¿à°²à±à°²à±à°²à±", navAdvances: "à°¦à°¾à°£à°¾ & à°…à°¡à±à°µà°¾à°¨à±à°¸à±", navDispatch: "à°•à±à°¯à°¾à°¨à± à°¡à°¿à°¸à±à°ªà°¾à°šà±", navSettings: "à°ªà°¾à°² à°°à±‡à°Ÿà±à°²à± & à°¸à±†à°‚à°Ÿà°°à±", kpiMilk: "à°¨à±‡à°Ÿà°¿ à°ªà°¾à°²à±", kpiPayout: "à°¨à±‡à°Ÿà°¿ à°šà±†à°²à±à°²à°¿à°‚à°ªà±", kpiFarmers: "à°®à±Šà°¤à±à°¤à°‚ à°°à±ˆà°¤à±à°²à±", kpiDue: "à°¬à°¾à°•à±€ / à°…à°¡à±à°µà°¾à°¨à±à°¸à±" }
 };
 
 function switchAuthTab(tab) {
@@ -113,14 +113,14 @@ function bootApp() {
 
 function updateHeaderAndRates() {
   document.getElementById('hdrCenterName').innerText = centerProfile.centerName || 'Milk Collection Center';
-  document.getElementById('hdrSub').innerText = `${centerProfile.village || ''} • Ph: ${centerProfile.phone || ''}`;
+  document.getElementById('hdrSub').innerText = `${centerProfile.village || ''} â€¢ Ph: ${centerProfile.phone || ''}`;
   const mode = centerProfile.rateMode || 'DIRECT';
   const bRate = centerProfile.buffaloRate || 86;
   const cRate = centerProfile.cowRate || 42;
   const mult = centerProfile.fatMultiplier || 14.5;
   document.getElementById('activeRateBanner').innerText = mode === 'DIRECT'
-    ? `Buffalo ₹${bRate}/L | Cow ₹${cRate}/L`
-    : `FAT Chart Mode (1% FAT = ₹${mult})`;
+    ? `Buffalo â‚¹${bRate}/L | Cow â‚¹${cRate}/L`
+    : `FAT Chart Mode (1% FAT = â‚¹${mult})`;
   document.getElementById('setCenterName').value = centerProfile.centerName || '';
   document.getElementById('setVillage').value = centerProfile.village || '';
   document.getElementById('setPhone').value = centerProfile.phone || '';
@@ -165,7 +165,7 @@ async function refreshAllData() {
     await loadCollections();
     const totalDue = farmersList.reduce((s, f) => s + (f.advanceDue || 0), 0);
     document.getElementById('kpiFarmers').innerText = farmersList.length;
-    document.getElementById('kpiDue').innerText = '₹ ' + totalDue.toFixed(0);
+    document.getElementById('kpiDue').innerText = 'â‚¹ ' + totalDue.toFixed(0);
   } catch (e) { console.error(e); }
 }
 
@@ -192,7 +192,7 @@ function renderFarmers() {
     <tr>
       <td><b>${f.code}</b></td><td>${f.name}</td><td>${f.phone}</td>
       <td>${f.phoneType}</td><td>${f.milkType}</td>
-      <td style="color:#dc2626;font-weight:700;">₹${(f.advanceDue || 0).toFixed(0)}</td>
+      <td style="color:#dc2626;font-weight:700;">â‚¹${(f.advanceDue || 0).toFixed(0)}</td>
       <td><button onclick="deleteFarmer(${f.id})" class="btn-red">Delete</button></td>
     </tr>`).join('');
 }
@@ -209,7 +209,7 @@ function onFarmerCodeInput() {
   const prev = document.getElementById('colFarmerPreview');
   if (!f) { prev.classList.add('hidden'); return; }
   prev.classList.remove('hidden');
-  prev.innerText = `✅ Farmer: ${f.name} (${f.milkType}) • Msg: ${f.phoneType} • Pending Due: ₹${f.advanceDue || 0}`;
+  prev.innerText = `âœ… Farmer: ${f.name} (${f.milkType}) â€¢ Msg: ${f.phoneType} â€¢ Pending Due: â‚¹${f.advanceDue || 0}`;
   if ((centerProfile.rateMode || 'DIRECT') === 'DIRECT') {
     document.getElementById('colRate').value = f.milkType === 'COW' ? (centerProfile.cowRate || 42) : (centerProfile.buffaloRate || 86);
     calcColAmount();
@@ -227,7 +227,7 @@ function onFatChange() {
 function calcColAmount() {
   const l = parseFloat(document.getElementById('colLiters').value) || 0;
   const r = parseFloat(document.getElementById('colRate').value) || 0;
-  document.getElementById('colTotalDisplay').innerText = '₹ ' + (l * r).toFixed(2);
+  document.getElementById('colTotalDisplay').innerText = 'â‚¹ ' + (l * r).toFixed(2);
 }
 
 async function saveCollection(e) {
@@ -260,12 +260,12 @@ async function loadCollections() {
   const totL = todayCollections.reduce((s, c) => s + c.liters, 0);
   const totA = todayCollections.reduce((s, c) => s + c.amount, 0);
   document.getElementById('kpiLiters').innerText = totL.toFixed(1) + ' L';
-  document.getElementById('kpiAmount').innerText = '₹ ' + totA.toFixed(0);
+  document.getElementById('kpiAmount').innerText = 'â‚¹ ' + totA.toFixed(0);
   document.getElementById('colTableBody').innerHTML = todayCollections.map(c => `
     <tr>
       <td><b>${c.farmerCode}</b></td><td>${c.farmerName}</td><td>${c.shift}</td>
-      <td>${c.liters} L</td><td>${c.fat}%</td><td>₹${c.rate}</td><td style="font-weight:800;color:#15803d;">₹${c.amount.toFixed(2)}</td>
-      <td><button onclick='sendInstantReceipt(${JSON.stringify(c)})' style="background:#2563eb;color:#fff;border:none;padding:5px 9px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">${c.phoneType === 'SMS' ? '📩 SMS' : '💬 WhatsApp'}</button></td>
+      <td>${c.liters} L</td><td>${c.fat}%</td><td>â‚¹${c.rate}</td><td style="font-weight:800;color:#15803d;">â‚¹${c.amount.toFixed(2)}</td>
+      <td><button onclick='sendInstantReceipt(${JSON.stringify(c)})' style="background:#2563eb;color:#fff;border:none;padding:5px 9px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">${c.phoneType === 'SMS' ? 'ðŸ“© SMS' : 'ðŸ’¬ WhatsApp'}</button></td>
     </tr>`).join('');
 }
 
@@ -312,11 +312,11 @@ currentBillData = await apiFetch(/billing?farmerCode=${code}&start=${start}&end=
 document.getElementById('billSummaryCard').classList.remove('hidden');
 document.getElementById('billFarmerTitle').innerText = ${currentBillData.farmer.code} - ${currentBillData.farmer.name};
 document.getElementById('billRangeText').innerText = Period: ${start} to ${end};
-document.getElementById('billGross').innerText = '₹' + currentBillData.grossAmount.toFixed(2);
-document.getElementById('billDue').innerText = '₹' + currentBillData.advanceDue.toFixed(2);
-document.getElementById('billNet').innerText = '₹' + currentBillData.netPayable.toFixed(2);
+document.getElementById('billGross').innerText = 'â‚¹' + currentBillData.grossAmount.toFixed(2);
+document.getElementById('billDue').innerText = 'â‚¹' + currentBillData.advanceDue.toFixed(2);
+document.getElementById('billNet').innerText = 'â‚¹' + currentBillData.netPayable.toFixed(2);
 document.getElementById('billItemsBody').innerHTML = currentBillData.collections.map(c => `
-${c.date}${c.shift}${c.liters} L${c.fat}%₹${c.rate}₹${c.amount.toFixed(2)}`).join('');
+${c.date}${c.shift}${c.liters} L${c.fat}%â‚¹${c.rate}â‚¹${c.amount.toFixed(2)}`).join('');
 } catch (err) { alert(err.message); }
 }
 async function settleFarmerDue() {
@@ -367,7 +367,7 @@ refreshAllData();
 }
 function renderAdvances(list) {
 document.getElementById('advTableBody').innerHTML = list.map(a => `
-${a.date}${a.farmerCode}${a.farmerName}${a.type}${a.note || '-'}₹${a.amount}`).join('');
+${a.date}${a.farmerCode}${a.farmerName}${a.type}${a.note || '-'}â‚¹${a.amount}`).join('');
 }
 async function saveDispatch(e) {
 e.preventDefault();
