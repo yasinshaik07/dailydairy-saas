@@ -23,12 +23,13 @@
       const r=await fetch('/api/admin/centers',{headers:{'X-Admin-Key':document.getElementById('k').value}});
       if(!r.ok)return alert('Wrong Key');
       const d=await r.json();
-      document.getElementById('list').innerHTML=d.map(c=>`<div class="row"><div><b>${c.centerName}</b> (${c.village})<br><small style="color:#94a3b8">${c.email} | Ph: ${c.phone}</small></div><button onclick="tog(${c.id},${!c.locked})" style="background:${c.locked?'#16a34a':'#dc2626'}">${c.locked?'ACTIVATE':'LOCK'}</button></div>`).join('');
+      document.getElementById('list').innerHTML=d.map(c=>`<div class="row"><div><b>${c.centerName}</b> (${c.village})<br><small style="color:#94a3b8">${c.email} | Ph: ${c.centerPhone}</small></div><button onclick="tog(${c.id},${!!c.active})" style="background:${!c.active?'#16a34a':'#dc2626'}">${!c.active?'ACTIVATE':'LOCK'}</button></div>`).join('');
     }
     async function tog(id,l){
-      await fetch('/api/admin/centers/'+id+'/lock',{method:'POST',headers:{'Content-Type':'application/json','X-Admin-Key':document.getElementById('k').value},body:JSON.stringify({locked:l})});
+      await fetch('/api/admin/centers/'+id+'/toggle',{method:'POST',headers:{'Content-Type':'application/json','X-Admin-Key':document.getElementById('k').value},body:JSON.stringify({locked:l})});
       load();
     }
   </script>
 </body>
 </html>
+

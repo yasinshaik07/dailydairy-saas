@@ -35,11 +35,11 @@ async function apiFetch(path, opts = {}, retries = 2) {
     try {
       const res = await fetch(API_BASE + path, opts);
       const data = await res.json().catch(() => ({}));
-      if (res.status === 403 && data.locked) {
+      if (res.status === 403 && (data.locked || data.error === 'ACCOUNT_LOCKED')) {
         document.getElementById('lockScreen').classList.remove('hidden');
         throw new Error('LOCKED');
       }
-      if (!res.ok) throw new Error(data.error || 'Error (' + res.status + ')');
+      if (!res.ok) throw new Error(data.message || data.error || 'Error (' + res.status + ')');
       return data;
     } catch (err) {
       if (err.message === 'LOCKED' || i === retries) throw err;
@@ -58,7 +58,7 @@ async function handleRegister(e) {
       body: JSON.stringify({
         centerName: document.getElementById('regCenter').value,
         village: document.getElementById('regVillage').value,
-        phone: document.getElementById('regPhone').value,
+        centerPhone: document.getElementById('regPhone').value,
         email: document.getElementById('regEmail').value,
         password: document.getElementById('regPass').value
       })
@@ -127,7 +127,7 @@ async function quickUpdateRates() {
     body: JSON.stringify({
       centerName: centerProfile.centerName,
       village: centerProfile.village,
-      phone: centerProfile.phone,
+      centerPhone: centerProfile.centerPhone,
       rateMode: 'DIRECT',
       buffaloRate: parseFloat(document.getElementById('quickBufRate').value),
       cowRate: parseFloat(document.getElementById('quickCowRate').value),
@@ -311,3 +311,4 @@ function confirmRowBill(key) {
 }
 
 if (token) bootApp();
+
