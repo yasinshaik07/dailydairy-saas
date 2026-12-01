@@ -122,7 +122,7 @@ function bootApp() {
 }
 
 async function quickUpdateRates() {
-  centerProfile = await apiFetch('/settings', {
+  centerProfile = await apiFetch('/dairy/settings', {
     method: 'POST',
     body: JSON.stringify({
       centerName: centerProfile.centerName,
@@ -141,7 +141,7 @@ async function quickUpdateRates() {
 
 async function refreshAllData() {
   try {
-    farmersList = await apiFetch('/farmers');
+    farmersList = await apiFetch('/dairy/farmers');
     await loadCollections();
   } catch (e) { console.error(e); }
 }
@@ -149,7 +149,7 @@ async function refreshAllData() {
 async function saveFarmer(e) {
   e.preventDefault();
   try {
-    await apiFetch('/farmers', {
+    await apiFetch('/dairy/farmers', {
       method: 'POST',
       body: JSON.stringify({
         code: parseInt(document.getElementById('fCode').value),
@@ -193,7 +193,7 @@ async function instantSaveAndSend() {
   if (!f) return alert('Route No ' + code + ' not found! Click "+ New Farmer" at top right.');
   const rate = (f.milkType === 'COW') ? (centerProfile.cowRate || 42) : (centerProfile.buffaloRate || 86);
   try {
-    const saved = await apiFetch('/collections', {
+    const saved = await apiFetch('/dairy/collections', {
       method: 'POST',
       body: JSON.stringify({
         date: document.getElementById('colDate').value,
@@ -218,7 +218,7 @@ async function instantSaveAndSend() {
 
 async function loadCollections() {
   const date = document.getElementById('colDate').value;
-  todayCollections = await apiFetch('/collections?date=' + date);
+  todayCollections = await apiFetch('/dairy/collections?date=' + date);
   const totL = todayCollections.reduce((s, c) => s + c.liters, 0);
   const totA = todayCollections.reduce((s, c) => s + c.amount, 0);
   const avgFat = todayCollections.length ? (todayCollections.reduce((s, c) => s + c.fat, 0) / todayCollections.length) : 0;
@@ -249,7 +249,7 @@ function sendInstantReceipt(c) {
 async function loadAllFarmersBills() {
   const start = document.getElementById('billStart').value;
   const end = document.getElementById('billEnd').value;
-  if (!farmersList.length) farmersList = await apiFetch('/farmers');
+  if (!farmersList.length) farmersList = await apiFetch('/dairy/farmers');
 
   let grandMilk = 0;
   let grandBill = 0;
@@ -258,7 +258,7 @@ async function loadAllFarmersBills() {
 
   for (const f of farmersList) {
     try {
-      const bill = await apiFetch('/billing?farmerCode=' + f.code + '&start=' + start + '&end=' + end);
+      const bill = await apiFetch('/dairy/billing?farmerCode=' + f.code + '&start=' + start + '&end=' + end);
       const totL = bill.collections.reduce((s, c) => s + c.liters, 0);
       const rate = (f.milkType === 'COW') ? (parseFloat(document.getElementById('quickCowRate').value) || 42) : (parseFloat(document.getElementById('quickBufRate').value) || 86);
       const calcBill = totL * rate;
@@ -311,4 +311,5 @@ function confirmRowBill(key) {
 }
 
 if (token) bootApp();
+
 
