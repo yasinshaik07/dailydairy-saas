@@ -36,7 +36,7 @@ public class JwtFilter extends OncePerRequestFilter {
             String token = header.substring(7);
             try {
                 Claims claims = jwtUtil.extractClaims(token);
-                Long centerId = claims.get("centerId", Long.class);
+                Long centerId = ((Number) claims.get("centerId")).longValue();
 
                 Optional<CenterUser> userOpt = userRepository.findById(centerId);
                 if (userOpt.isPresent()) {
@@ -57,3 +57,4 @@ public class JwtFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 }
+
