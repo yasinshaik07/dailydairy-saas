@@ -36,7 +36,7 @@ public class SecurityConfig {
             .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**", "/api/admin/**", "/api/health").permitAll()
-                .anyRequest().authenticated()
+                .requestMatchers('/','/index.html','/style.css','/app.js','/manifest.json','/service-worker.js').permitAll().anyRequest().authenticated()
             )
             .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
 
@@ -54,3 +54,4 @@ public class SecurityConfig {
         return source;
     }
 }
+
