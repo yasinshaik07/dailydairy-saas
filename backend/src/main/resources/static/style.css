@@ -2,35 +2,35 @@
 body { background: #f2f4f7; color: #222; min-height: 100vh; }
 .hidden { display: none !important; }
 .topbar { background: #0288d1; color: #fff; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 6px rgba(0,0,0,0.2); position: sticky; top: 0; z-index: 30; }
-.topbar-left { display: flex; align-items: center; gap: 14px; font-size: 18px; font-weight: 700; }
+.topbar-left { display: flex; align-items: center; gap: 12px; font-size: 18px; font-weight: 700; }
 .menu-btn { background: none; border: none; color: #fff; font-size: 22px; cursor: pointer; }
-.container { max-width: 720px; margin: 0 auto; padding: 14px; }
+.container { max-width: 680px; margin: 0 auto; padding: 14px; }
 .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
-.dairy-card { background: #fff; border: 1.5px solid #90a4ae; border-radius: 10px; padding: 20px 10px; text-align: center; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.06); }
+.dairy-card { background: #fff; border: 1.5px solid #90a4ae; border-radius: 12px; padding: 24px 10px; text-align: center; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
 .dairy-card:active { background: #e1f5fe; }
-.dairy-card h3 { font-size: 13px; font-weight: 700; color: #1e293b; }
-.box { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
+.dairy-card h3 { font-size: 14px; font-weight: 800; color: #1e293b; }
+.svg-ico { width: 46px; height: 46px; margin: 0 auto 10px; display: block; }
+.box { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
 label { display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 4px; }
 input, select { width: 100%; padding: 11px; border: 1.5px solid #94a3b8; border-radius: 8px; font-size: 14px; margin-bottom: 11px; background: #fff; }
-.btn { width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; color: #fff; background: #0288d1; }
+.fast-input { font-size: 20px !important; font-weight: 800; padding: 14px !important; border: 2px solid #0288d1 !important; }
+.btn { width: 100%; padding: 13px; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; color: #fff; background: #0288d1; }
 .btn-green { background: #2e7d32; }
-.btn-red { background: #c62828; padding: 6px 10px; font-size: 12px; border-radius: 6px; border: none; color: #fff; cursor: pointer; }
-.bill-card { background: #fff; border: 1.5px solid #cbd5e1; border-radius: 10px; overflow: hidden; margin-bottom: 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
-.bill-head { background: #fce4ec; padding: 10px 14px; font-size: 13px; font-weight: 800; color: #880e4f; display: flex; justify-content: space-between; border-bottom: 1px solid #f8bbd0; }
-.bill-body { display: grid; grid-template-columns: 1fr 1fr; padding: 12px 14px; gap: 10px; font-size: 12px; }
-.bill-col-title { font-weight: 800; color: #f57c00; text-align: center; margin-bottom: 6px; border-bottom: 1px solid #eee; padding-bottom: 3px; }
-.bill-row { display: flex; justify-content: space-between; margin-bottom: 4px; color: #333; }
-.bill-foot { background: #e0f7fa; padding: 9px 14px; text-align: center; font-weight: 900; font-size: 14px; color: #006064; border-top: 1px solid #b2ebf2; }
+.btn-red { background: #c62828; padding: 5px 9px; font-size: 11px; border-radius: 6px; border: none; color: #fff; cursor: pointer; }
+.top-rate { background: #fff; border: 2px solid #0288d1; border-radius: 12px; padding: 10px 12px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+.top-rate input { width: 62px; padding: 5px; margin: 0; font-weight: 900; text-align: center; border: 1.5px solid #0288d1; border-radius: 6px; font-size: 14px; }
+.summary-strip { background: linear-gradient(135deg,#0277bd,#0288d1); color: #fff; border-radius: 12px; padding: 14px; margin-top: 14px; display: grid; grid-template-columns: repeat(3,1fr); text-align: center; gap: 8px; }
+.summary-strip small { font-size: 11px; opacity: 0.85; display: block; }
+.summary-strip b { font-size: 17px; font-weight: 900; }
+.bill-card { background: #fff; border: 1.5px solid #cbd5e1; border-radius: 12px; overflow: hidden; margin-bottom: 14px; }
+.bill-head { background: #fce4ec; padding: 10px 14px; font-size: 13px; font-weight: 800; color: #880e4f; display: flex; justify-content: space-between; }
+.bill-body { padding: 12px 14px; font-size: 13px; line-height: 1.8; }
+.bill-foot { background: #e0f7fa; padding: 10px; text-align: center; font-weight: 900; font-size: 15px; color: #006064; }
 .auth-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; background: #e3f2fd; }
-.auth-box { background: #fff; width: 100%; max-width: 400px; border-radius: 12px; overflow: hidden; box-shadow: 0 8px 24px rgba(0,0,0,0.15); border: 1px solid #90caf9; }
+.auth-box { background: #fff; width: 100%; max-width: 400px; border-radius: 12px; overflow: hidden; box-shadow: 0 8px 24px rgba(0,0,0,0.15); }
 .tabs { display: flex; background: #e1f5fe; }
 .tabs button { flex: 1; padding: 12px; border: none; font-weight: 700; font-size: 13px; cursor: pointer; background: transparent; color: #0277bd; }
 .tabs button.active { background: #0288d1; color: #fff; }
 table { width: 100%; border-collapse: collapse; font-size: 12px; }
 th, td { padding: 9px; border-bottom: 1px solid #e2e8f0; text-align: left; }
 th { background: #f1f5f9; }
-.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,0.65);display:flex;align-items:center;justify-content:center;padding:16px;z-index:90}
-.modal-card{background:#fff;width:100%;max-width:390px;border-radius:14px;padding:20px;box-shadow:0 20px 40px rgba(0,0,0,0.3)}
-.svg-ico{width:44px;height:44px;margin:0 auto 8px;display:block}
-.rate-bar{background:#fff;border:1.5px solid #0288d1;border-radius:10px;padding:10px 14px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
-.rate-bar input{width:70px;padding:6px 8px;margin:0;font-weight:800;text-align:center;border:1.5px solid #0288d1;border-radius:6px}
