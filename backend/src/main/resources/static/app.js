@@ -32,17 +32,17 @@ function showAuthTab(tab) {
 }
 
 function openFarmerModal() {
-  document.getElementById('newFarmerModal').classList.remove('hidden');
+  openSection('farmers');
   setTimeout(() => document.getElementById('fCode').focus(), 100);
 }
 
 function closeFarmerModal() {
-  document.getElementById('newFarmerModal').classList.add('hidden');
+  renderFarmersList();
 }
 
 function switchMainView(view) {
-  document.getElementById('view-entry').classList.toggle('hidden', view !== 'entry');
-  document.getElementById('view-bills').classList.toggle('hidden', view !== 'bills');
+  openSection(view);
+  
   if (view === 'entry') setTimeout(() => document.getElementById('colCode').focus(), 100);
   if (view === 'bills') loadAllFarmersBills();
 }
@@ -55,7 +55,7 @@ async function apiFetch(path, opts = {}, retries = 2) {
       const res = await fetch(API_BASE + path, opts);
       const data = await res.json().catch(() => ({}));
       if (res.status === 403 && (data.locked || data.error === 'ACCOUNT_LOCKED')) {
-        document.getElementById('lockScreen').classList.remove('hidden');
+        document.getElementById('lockScreen')?.classList.remove('hidden');
         throw new Error('LOCKED');
       }
       if (!res.ok) throw new Error(data.message || data.error || 'Error (' + res.status + ')');
@@ -129,8 +129,8 @@ function bootApp() {
   if (!token) return;
   document.getElementById('authScreen').classList.add('hidden');
   document.getElementById('appShell').classList.remove('hidden');
-  document.getElementById('hdrCenterName').innerText = centerProfile.centerName || 'DailyDairy';
-  document.getElementById('hdrVillage').innerText = centerProfile.village ? '(' + centerProfile.village + ')' : '';
+  if(document.getElementById('menuCenterName')) document.getElementById('menuCenterName').innerText = centerProfile.centerName || 'DailyDairy';
+  if(document.getElementById('hdrVillage')) document.getElementById('hdrVillage').innerText = centerProfile.village || '';
   document.getElementById('quickBufRate').value = centerProfile.buffaloRate || 86;
   document.getElementById('quickCowRate').value = centerProfile.cowRate || 42;
   const today = new Date().toISOString().slice(0, 10);
@@ -182,14 +182,14 @@ async function saveFarmer(e) {
     });
     e.target.reset();
     closeFarmerModal();
-    await refreshAllData();
+    farmersList = await apiFetch('/dairy/farmers'); renderFarmersList(); await loadCollections();
     alert('New Farmer Saved!');
   } catch (err) { alert(err.message); }
 }
 
 function onFarmerCodeInput() {
   const code = parseInt(document.getElementById('colCode').value);
-  const f = farmersList.find(x => x.farmerCode === code);
+  const f = farmersList.find(x => Number(x.farmerCode) === Number(code));
   const prev = document.getElementById('colFarmerPreview');
   if (!f) { prev.classList.add('hidden'); calcLiveMoney(); return; }
   prev.classList.remove('hidden');
@@ -200,7 +200,7 @@ function onFarmerCodeInput() {
 function calcLiveMoney() {
   const code = parseInt(document.getElementById('colCode').value);
   const liters = parseFloat(document.getElementById('colLiters').value) || 0;
-  const f = farmersList.find(x => x.farmerCode === code);
+  const f = farmersList.find(x => Number(x.farmerCode) === Number(code));
   const rate = (f && f.milkType === 'COW') ? (centerProfile.cowRate || 42) : (centerProfile.buffaloRate || 86);
   document.getElementById('liveEntryMoney').innerText = 'Rs. ' + (liters * rate).toFixed(2);
 }
@@ -210,7 +210,7 @@ async function instantSaveAndSend() {
   const liters = parseFloat(document.getElementById('colLiters').value);
   const fat = parseFloat(document.getElementById('colFat').value);
   if (!code || !liters || !fat) return alert('Enter Route No, Milk Liters, and FAT');
-  const f = farmersList.find(x => x.farmerCode === code);
+  const f = farmersList.find(x => Number(x.farmerCode) === Number(code));
   if (!f) return alert('Route No ' + code + ' not found! Click "+ New Farmer" at top right.');
   const rate = (f.milkType === 'COW') ? (centerProfile.cowRate || 42) : (centerProfile.buffaloRate || 86);
   try {
@@ -233,7 +233,7 @@ async function instantSaveAndSend() {
     document.getElementById('colLiters').value = '';
     document.getElementById('colFat').value = '';
     document.getElementById('liveEntryMoney').innerText = 'Rs. 0.00';
-    document.getElementById('colFarmerPreview').classList.add('hidden');
+    document.getElementById('colFarmerPreview')?.classList.add('hidden');
     await loadCollections();
     sendInstantReceipt(saved);
     document.getElementById('colCode').focus();
