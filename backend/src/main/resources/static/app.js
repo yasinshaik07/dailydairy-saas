@@ -354,3 +354,4 @@ if (token) bootApp();
 
 
 async function deleteFarmer(id){ if(!confirm('Delete this farmer?')) return; await apiFetch('/dairy/farmers/' + id, { method: 'DELETE' }); farmersList = await apiFetch('/dairy/farmers'); renderFarmersList(); }
+
