@@ -351,3 +351,4 @@ function confirmBillIdx(idx) {
 
 if (token) bootApp();
 
+
