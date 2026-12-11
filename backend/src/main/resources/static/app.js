@@ -1,3 +1,9 @@
+function getEffectiveRate(f, fat) {
+  const baseRate = (f && f.milkType === 'COW') ? (centerProfile.cowRate || 42) : (centerProfile.buffaloRate || 86);
+  const stdFat = (f && f.milkType === 'COW') ? 4.0 : 6.5;
+  if (!fat || fat <= 0) return baseRate;
+  return Math.round(((baseRate / stdFat) * fat) * 100) / 100;
+}
 function toggleMenu(open) {
   document.getElementById('menuBackdrop').classList.toggle('hidden', !open);
   document.getElementById('sideDrawer').classList.toggle('hidden', !open);
@@ -201,8 +207,8 @@ function calcLiveMoney() {
   const code = parseInt(document.getElementById('colCode').value);
   const liters = parseFloat(document.getElementById('colLiters').value) || 0;
   const f = farmersList.find(x => Number(x.farmerCode) === Number(code));
-  const rate = (f && f.milkType === 'COW') ? (centerProfile.cowRate || 42) : (centerProfile.buffaloRate || 86);
-  document.getElementById('liveEntryMoney').innerText = 'Rs. ' + (liters * rate).toFixed(2);
+  const fat = parseFloat(document.getElementById('colFat').value) || 0; const rate = getEffectiveRate(f, fat);
+  document.getElementById('liveEntryMoney').innerText = 'Rs. ' + (liters * rate).toFixed(2) + (fat > 0 ? ' (Rate: Rs.' + rate.toFixed(2) + '/L)' : '');
 }
 
 async function instantSaveAndSend() {
@@ -212,7 +218,7 @@ async function instantSaveAndSend() {
   if (!code || !liters || !fat) return alert('Enter Route No, Milk Liters, and FAT');
   const f = farmersList.find(x => Number(x.farmerCode) === Number(code));
   if (!f) return alert('Route No ' + code + ' not found! Click "+ New Farmer" at top right.');
-  const rate = (f.milkType === 'COW') ? (centerProfile.cowRate || 42) : (centerProfile.buffaloRate || 86);
+  const rate = getEffectiveRate(f, fat);
   try {
     const saved = await apiFetch('/dairy/collections', {
       method: 'POST',
@@ -344,3 +350,4 @@ function confirmBillIdx(idx) {
 }
 
 if (token) bootApp();
+
