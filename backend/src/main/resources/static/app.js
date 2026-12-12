@@ -1,6 +1,6 @@
 function getEffectiveRate(f, fat) {
   const baseRate = (f && f.milkType === 'COW') ? (centerProfile.cowRate || 42) : (centerProfile.buffaloRate || 86);
-  const stdFat = (f && f.milkType === 'COW') ? 4.0 : 6.5;
+  const stdFat = 10.0;
   if (!fat || fat <= 0) return baseRate;
   return Math.round(((baseRate / stdFat) * fat) * 100) / 100;
 }
@@ -354,5 +354,6 @@ if (token) bootApp();
 
 
 async function deleteFarmer(id){ if(!confirm('Delete this farmer?')) return; await apiFetch('/dairy/farmers/' + id, { method: 'DELETE' }); farmersList = await apiFetch('/dairy/farmers'); renderFarmersList(); }
+
 
 
